@@ -128,7 +128,7 @@ export class AppState {
         this.reset();
         this._workflow = Workflow.DEFAULT_LEDS;
         this.protogenDef = ProtogenDefinition.defaultProtogen();
-        this.animations = AnimationCollection.forNewProject();
+        this.animations = AnimationCollection.forNewProject(this.protogenDef);
         this._tabs.set("Animations", "AnimationsContent");
         break;
 

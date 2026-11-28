@@ -12,6 +12,11 @@ export class ProtogenDefinition {
    */
   matrices = [];
 
+  /**
+   * How many matrices there are.
+   */
+  get nMatrices() { return this.matrices.length; }
+
 
   /**
    * Create and return a definition for the default Protogen.

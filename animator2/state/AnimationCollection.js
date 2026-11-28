@@ -1,3 +1,4 @@
+import { appState } from "/state/AppState.js";
 import { Animation } from "/state/Animation.js";
 import { Enum } from "/scripts/Enum.js";
 
@@ -51,13 +52,17 @@ export class AnimationCollection {
   /**
    * Create and return an animation collection for a new project.
    * It has an empty startup animation and idle animation, and no others.
+   * @param {ProtogenDefinition} protogenDef The protogen definition at the time of creation.
    * @returns {AnimationCollection}
    */
-  static forNewProject() {
+  static forNewProject(protogenDef) {
+    // Important: don't modify or store this protogenDef.
+    // Just use it to create the initial animations then throw it away.
+
     const collection = new AnimationCollection();
 
-    collection._startupAnimation = new Animation();
-    collection._idleAnimation = new Animation();
+    collection._startupAnimation = new Animation(protogenDef);
+    collection._idleAnimation = new Animation(protogenDef);
     collection._randomAnimations = new AnimationList();
     collection._commandAnimations = new AnimationList();
 
@@ -74,7 +79,10 @@ export class AnimationCollection {
     if (![AnimationKind.RANDOM, AnimationKind.COMMAND].includes(kind)) {
       throw new Error(`Can't add an animation of kind ${kind}`);
     }
-    this.listForKind(kind)._newAtEnd();
+    // A bit dodgy -- we're reading global state that includes ourself, and the modules have a
+    // circular dependency. But this is more ergonomic to use than requiring the protogenDef as
+    // as a parameter.
+    this.listForKind(kind)._newAtEnd(appState.protogenDef);
   }
 
   /**
@@ -309,9 +317,10 @@ class AnimationList {
 
   /**
    * Create an empty animation and add it to the end of the list.
+   * @param {ProtogenDefinition} protogenDef
    */
-  _newAtEnd() {
-    this._list.push(new Animation());
+  _newAtEnd(protogenDef) {
+    this._list.push(new Animation(protogenDef));
   }
 
   /**
