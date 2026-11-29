@@ -30,6 +30,8 @@ export class MatrixDefinition {
    * @returns {Boolean}
    */
   isLedPresent(rowIdx, colIdx) {
+    if (rowIdx < 0 || rowIdx >= this.nRows) return false;
+    if (colIdx < 0 || colIdx >= this.nCols) return false;
     return this.leds[rowIdx][colIdx];
   }
 
