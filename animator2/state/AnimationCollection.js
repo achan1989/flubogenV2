@@ -45,7 +45,42 @@ export class AnimationCollection {
     }
     this._currentlyEditingSlot = [kindEnum, index];
   }
-  _currentlyEditingSlot;
+
+  /**
+   * The animation that is being edited.
+   * @return {Animation}
+   */
+  get currentlyEditing() {
+    const [kind, index] = this.currentlyEditingSlot;
+    switch (kind) {
+      case AnimationKind.STARTUP:
+        return this._startupAnimation;
+      case AnimationKind.IDLE:
+        return this._idleAnimation;
+      default:
+        return this.listForKind(kind).atIndex(index);
+    }
+  }
+
+  /**
+   * A friendly title for the animation being edited.
+   * @returns {String}
+   */
+  get currentlyEditingTitle() {
+    const [kind, idx] = this.currentlyEditingSlot;
+    switch (kind) {
+      case AnimationKind.STARTUP:
+        return "startup animation";
+      case AnimationKind.IDLE:
+        return "idle animation";
+      case AnimationKind.RANDOM:
+        return "random " + idx;
+      case AnimationKind.COMMAND:
+        return "command " + idx;
+      default:
+        throw new Error(`Invalid kind ${kind}`);
+    }
+  }
 
   /* --------- More complex stuff --------- */
 
