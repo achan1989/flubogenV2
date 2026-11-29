@@ -5,6 +5,7 @@
 import { ref } from 'vue';
 import { appState } from '/state/AppState.js';
 import AnimationMatrixSvg from "/components/animation/AnimationMatrixSvg.js";
+import ColourPanel from "/components/ColourPanel.js";
 
 
 export default {
@@ -29,6 +30,7 @@ export default {
 
   components: {
     AnimationMatrixSvg,
+    ColourPanel,
   },
 
   setup(props, context) {
@@ -63,5 +65,6 @@ export default {
     @interactPrimary="handlePrimary"
     @interactSecondary="handleSecondary"
   />
+  <ColourPanel />
   `
 }
