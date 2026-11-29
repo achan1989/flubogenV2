@@ -4,7 +4,7 @@
 
 import { ref } from 'vue';
 import { appState } from '/state/AppState.js';
-import AnimationMatrixSvg from "/components/AnimationMatrixSvg.js";
+import AnimationMatrixSvg from "/components/animation/AnimationMatrixSvg.js";
 
 
 export default {
