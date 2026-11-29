@@ -20,8 +20,8 @@ export default {
   template: /*html*/ `
   <p>Current animation: {{appState.animations.currentlyEditingTitle}}</p>
   <hr />
-  <template v-for="(matrix, index) in appState.protogenDef.matrices">
-    <AnimationMatrixEditor :matrix :index />
+  <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">
+    <AnimationMatrixEditor :matrixDef :matrixIndex :animation="appState.animations.currentlyEditing" :frameNum="0" />
     <hr />
   </template>
   `

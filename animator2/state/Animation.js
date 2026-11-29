@@ -24,6 +24,15 @@ export class Animation {
       this._matricesFrames.push(new FrameList(matrixDef));
     }
   }
+
+  /**
+   * Get the FrameList for a particular matrix.
+   * @param {Number} index Matrix index
+   * @returns 
+   */
+  framesForMatrix(index) {
+    return this._matricesFrames[index];
+  }
 }
 
 /**
@@ -39,6 +48,15 @@ export class FrameList {
   constructor(matrixDef) {
     this._frames = [];
     this._frames.push(new Frame(matrixDef));
+  }
+
+  /**
+   * Get a particular frame.
+   * @param {Number} n
+   * @returns {Frame}
+   */
+  frame(n) {
+    return this._frames[n];
   }
 }
 
