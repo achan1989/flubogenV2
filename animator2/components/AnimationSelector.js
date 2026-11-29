@@ -24,14 +24,14 @@ const ListItem = {
 
   setup(props, context) {
     const isEditing = computed(() => {
-      const [kind, index] = appState.animations.currentlyEditing;
+      const [kind, index] = appState.animations.currentlyEditingSlot;
       const isEditingThis = (kind === props.kind) && (index === props.index);
       return isEditingThis;
     });
 
     const buttonSpecs = computed(() => {
       const buttons = [
-        ["Edit", () => appState.animations.setCurrentlyEditing(props.kind, props.index)],
+        ["Edit", () => appState.animations.setCurrentlyEditingSlot(props.kind, props.index)],
         ["⚙️", () => console.error("Unimplemented: animation settings")],
       ];
 
