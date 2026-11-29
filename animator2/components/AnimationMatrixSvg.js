@@ -1,5 +1,5 @@
 /**
- * The animation editor for one matrix.
+ * The interactive SVG for the animation editor.
  */
 
 import { computed, useTemplateRef } from 'vue';
@@ -147,10 +147,6 @@ export default {
   },
 
   template: /*html*/ `
-  <p>
-  Matrix {{matrixIndex}} "{{matrixDef.name}}" ({{matrixDef.nRows}} rows, {{matrixDef.nCols}} columns)
-  </p>
-
   <svg xmlns="http://www.w3.org/2000/svg"
        ref="svg"
        :viewBox="svgViewbox"
