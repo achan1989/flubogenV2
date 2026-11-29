@@ -89,12 +89,13 @@ export default {
     <rect :width="unitsWidth" :height="unitsHeight" fill="url(#checkerbox)"/>
 
     <g v-for="(rowData, rowIdx) in frameData" stroke="none" fill="gray">
-      <circle
-        v-for="(led, colIdx) in rowData"
-        :cx="(colIdx * unitsPerGridSquare) + gridCentreOffset"
-        :cy="(rowIdx * unitsPerGridSquare) + gridCentreOffset"
-        :r="ledRadius"
-      />
+      <template v-for="(led, colIdx) in rowData">
+        <circle v-if="matrixDef.isLedPresent(rowIdx, colIdx)"
+          :cx="(colIdx * unitsPerGridSquare) + gridCentreOffset"
+          :cy="(rowIdx * unitsPerGridSquare) + gridCentreOffset"
+          :r="ledRadius"
+        />
+      </template>
     </g>
   </svg>
   `
