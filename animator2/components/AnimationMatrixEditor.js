@@ -29,10 +29,19 @@ export default {
   components: {},
 
   setup(props, context) {
+    // The side length of the grid square.
     const unitsPerGridSquare = 100;
+    // The side length of the checkerbox square.
     const unitsPerCheckerbox = unitsPerGridSquare / 2;
-    const gridCentreOffset = unitsPerGridSquare / 2;
-    const ledRadius = 50;
+    // The visual width of the border around an LED.
+    const unitsLedBorder = 10;
+    // The stroke width of the border around an LED.
+    // This is twice the visual width (plus 1 to ensure there isn't a tiny gap between LEDs),
+    // because the stroke is centered on the LED edge and we draw the fill over the stroke.
+    // And we do that so we can specify the x & y position of the LED in a sane way.
+    const strokeWidthLedBorder = (2 * unitsLedBorder) + 1;
+    // The side length of the LED.
+    const unitsLedWidth = unitsPerGridSquare - (2 * unitsLedBorder);
 
     const unitsWidth = computed(() => {
       return props.matrixDef.nCols * unitsPerGridSquare;
@@ -56,16 +65,34 @@ export default {
       return props.animation.framesForMatrix(props.matrixIndex).frame(props.frameNum).leds;
     });
 
+    /**
+     * Get the x coord for an LED rectangle.
+     * @param {Number} colIdx
+     */
+    function ledX(colIdx) {
+      return (colIdx * unitsPerGridSquare) + unitsLedBorder;
+    }
+
+    /**
+     * Get the y coord for an LED rectangle.
+     * @param {Number} rowIdx
+     */
+    function ledY(rowIdx) {
+      return (rowIdx * unitsPerGridSquare) + unitsLedBorder;
+    }
+
     return {
       unitsPerGridSquare,
       unitsPerCheckerbox,
-      gridCentreOffset,
-      ledRadius,
+      unitsLedWidth,
       unitsWidth,
       unitsHeight,
       svgViewbox,
       checkerboxViewbox,
       frameData,
+      ledX,
+      ledY,
+      strokeWidthLedBorder,
     };
   },
 
@@ -88,12 +115,14 @@ export default {
     <!-- The checkerboard background underneath all the LEDs -->
     <rect :width="unitsWidth" :height="unitsHeight" fill="url(#checkerbox)"/>
 
-    <g v-for="(rowData, rowIdx) in frameData" stroke="none" fill="gray">
+    <g v-for="(rowData, rowIdx) in frameData"
+       stroke="#666666" :stroke-width="strokeWidthLedBorder" paint-order="stroke" fill="red">
       <template v-for="(led, colIdx) in rowData">
-        <circle v-if="matrixDef.isLedPresent(rowIdx, colIdx)"
-          :cx="(colIdx * unitsPerGridSquare) + gridCentreOffset"
-          :cy="(rowIdx * unitsPerGridSquare) + gridCentreOffset"
-          :r="ledRadius"
+        <rect v-if="matrixDef.isLedPresent(rowIdx, colIdx)"
+          :x="ledX(colIdx)"
+          :y="ledY(rowIdx)"
+          :width="unitsLedWidth"
+          :height="unitsLedWidth"
         />
       </template>
     </g>
