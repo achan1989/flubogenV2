@@ -26,9 +26,13 @@ export default {
     },
   },
 
+  emits: ["interactPrimary", "interactSecondary"],
+
   components: {},
 
   setup(props, context) {
+    const emit = context.emit;
+
     // The side length of the grid square.
     const unitsPerGridSquare = 100;
     // The side length of the checkerbox square.
@@ -110,7 +114,7 @@ export default {
 
     /**
      * Handle the mouse clicks and click-drags on the matrix.
-     * If this is a valid click on an LED, TODO.
+     * If this is a valid click on an LED, emit an event.
      * @param {MouseEvent} evt
      */
     function handleMouseEvent(evt) {
@@ -124,9 +128,20 @@ export default {
 
       const {x, y} = mouseToSvgCoords(evt);
       const led = ledAtSvgCoords(x, y);
-      //console.debug(isPrimary, isSecondary, evt.type, evt.offsetX, evt.offsetY, x, y);
-      //console.debug(led);
-      // TODO led.r = 200;
+      if (led === null) return;
+
+      const modifiers = {
+        alt: evt.altKey,
+        ctrl: evt.ctrlKey,
+        meta: evt.metaKey,
+        shift: evt.shiftKey,
+      };
+
+      if (isPrimary) {
+        emit("interactPrimary", led, modifiers);
+      } else {
+        emit("interactSecondary", led, modifiers);
+      }
     }
 
     return {
