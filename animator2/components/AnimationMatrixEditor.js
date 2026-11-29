@@ -2,7 +2,7 @@
  * The animation editor for one matrix.
  */
 
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { appState } from '/state/AppState.js';
 
 
@@ -51,6 +51,8 @@ export default {
       return props.matrixDef.nRows * unitsPerGridSquare;
     });
 
+    const svgNode = useTemplateRef("svg");
+
     const svgViewbox = computed(() => {
       const unitsWidth = props.matrixDef.nCols * unitsPerGridSquare;
       const unitsHeight = props.matrixDef.nRows * unitsPerGridSquare;
@@ -81,18 +83,66 @@ export default {
       return (rowIdx * unitsPerGridSquare) + unitsLedBorder;
     }
 
+    /**
+     * Get the LED at the given SVG unit coordinates. There may be none.
+     * @param {Number} x
+     * @param {Number} y
+     * @returns {Rgb | null}
+     */
+    function ledAtSvgCoords(x, y) {
+      // First transform the coords into row and column indices.
+      const rowIdx = Math.floor(y / unitsPerGridSquare);
+      const colIdx = Math.floor(x / unitsPerGridSquare);
+      // Only fetch the LED if it exists.
+      if (!props.matrixDef.isLedPresent(rowIdx, colIdx)) return null;
+      return frameData.value[rowIdx][colIdx];
+    }
+
+    /**
+     * Convert the position from a MouseEvent to the SVG's unit coordinates.
+     * @param {MouseEvent} evt
+     * @return {DOMPoint}
+     */
+    function mouseToSvgCoords(evt) {
+      const point = new DOMPoint(evt.clientX, evt.clientY);
+      return point.matrixTransform(svgNode.value.getScreenCTM().inverse());
+    }
+
+    /**
+     * Handle the mouse clicks and click-drags on the matrix.
+     * If this is a valid click on an LED, TODO.
+     * @param {MouseEvent} evt
+     */
+    function handleMouseEvent(evt) {
+      const PRIMARY_BTN = 1;
+      const SECONDARY_BTN = 2;
+
+      const isPrimary = (evt.buttons & PRIMARY_BTN) !== 0;
+      const isSecondary = (evt.buttons & SECONDARY_BTN) !== 0;
+      const isInvalid = isPrimary && isSecondary;
+      if (isInvalid || !(isPrimary || isSecondary)) return;
+
+      const {x, y} = mouseToSvgCoords(evt);
+      const led = ledAtSvgCoords(x, y);
+      //console.debug(isPrimary, isSecondary, evt.type, evt.offsetX, evt.offsetY, x, y);
+      //console.debug(led);
+      // TODO led.r = 200;
+    }
+
     return {
       unitsPerGridSquare,
       unitsPerCheckerbox,
       unitsLedWidth,
       unitsWidth,
       unitsHeight,
+      svgNode,
       svgViewbox,
       checkerboxViewbox,
       frameData,
       ledX,
       ledY,
       strokeWidthLedBorder,
+      handleMouseEvent,
     };
   },
 
@@ -101,7 +151,12 @@ export default {
   Matrix {{matrixIndex}} "{{matrixDef.name}}" ({{matrixDef.nRows}} rows, {{matrixDef.nCols}} columns)
   </p>
 
-  <svg xmlns="http://www.w3.org/2000/svg" :viewBox="svgViewbox">
+  <svg xmlns="http://www.w3.org/2000/svg"
+       ref="svg"
+       :viewBox="svgViewbox"
+       @contextmenu.prevent
+       @mousedown="handleMouseEvent"
+       @mousemove="handleMouseEvent">
     <defs>
       <pattern id="checkerbox" :viewBox="checkerboxViewbox" :width="unitsPerGridSquare" :height="unitsPerGridSquare" patternUnits="userSpaceOnUse">
         <!-- solid background -->
