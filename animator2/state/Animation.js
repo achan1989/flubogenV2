@@ -126,6 +126,14 @@ export class Rgb {
     this.b = b;
   }
 
+  /**
+   * Like "rgb(31 120 50)"
+   * @returns {String}
+   */
+  asCssRgb() {
+    return `rgb(${this.r} ${this.g} ${this.b})`;
+  }
+
   constructor(r, g, b) {
     this.setRgb(r, g, b);
   }

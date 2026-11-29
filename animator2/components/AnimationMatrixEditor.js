@@ -116,13 +116,14 @@ export default {
     <rect :width="unitsWidth" :height="unitsHeight" fill="url(#checkerbox)"/>
 
     <g v-for="(rowData, rowIdx) in frameData"
-       stroke="#666666" :stroke-width="strokeWidthLedBorder" paint-order="stroke" fill="red">
+       stroke="#666666" :stroke-width="strokeWidthLedBorder" paint-order="stroke">
       <template v-for="(led, colIdx) in rowData">
         <rect v-if="matrixDef.isLedPresent(rowIdx, colIdx)"
           :x="ledX(colIdx)"
           :y="ledY(rowIdx)"
           :width="unitsLedWidth"
           :height="unitsLedWidth"
+          :fill="led.asCssRgb()"
         />
       </template>
     </g>
