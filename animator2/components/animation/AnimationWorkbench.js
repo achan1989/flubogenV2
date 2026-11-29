@@ -3,7 +3,7 @@
  */
 
 import { appState } from '/state/AppState.js';
-import AnimationMatrixEditor from "/components/AnimationMatrixEditor.js";
+import AnimationMatrixEditor from "/components/animation/AnimationMatrixEditor.js";
 
 
 export default {
