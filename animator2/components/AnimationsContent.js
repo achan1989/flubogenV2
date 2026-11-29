@@ -5,11 +5,13 @@
 import { ref, useTemplateRef } from 'vue';
 import { appState } from '/state/AppState.js';
 import AnimationSelector from "/components/AnimationSelector.js";
+import AnimationWorkbench from "/components/AnimationWorkbench.js";
 
 
 export default {
   components: {
     AnimationSelector,
+    AnimationWorkbench,
   },
 
   setup() {
@@ -21,6 +23,6 @@ export default {
   template: /*html*/ `
   <AnimationSelector />
   <br/>
-  <p>Other editor bits to go here...</p>
+  <AnimationWorkbench />
   `
 }
