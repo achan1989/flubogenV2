@@ -2,8 +2,9 @@
  * Active colour, picker, and global palette.
  */
 
-import { ref, useTemplateRef } from 'vue';
+import { ref, useTemplateRef, computed } from 'vue';
 import ColourPalette from "/components/ColourPalette.js";
+import { Rgb } from "/state/Animation.js";
 
 
 export default {
@@ -15,10 +16,12 @@ export default {
 
   setup(props, context) {
     const currentColourHex = ref("#ff0000");
+    const currentColourRgb = computed(() => { return Rgb.fromHexString(currentColourHex.value); });
     const paletteComponent = useTemplateRef("palette");
 
     return {
       currentColourHex,
+      currentColourRgb,
       paletteComponent,
     };
   },
