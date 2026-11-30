@@ -2,8 +2,7 @@
  * The animation editor for one matrix.
  */
 
-import { ref } from 'vue';
-import { appState } from '/state/AppState.js';
+import { useTemplateRef } from 'vue';
 import AnimationMatrixSvg from "/components/animation/AnimationMatrixSvg.js";
 import ColourPanel from "/components/ColourPanel.js";
 
@@ -34,13 +33,16 @@ export default {
   },
 
   setup(props, context) {
+    const colourPanelComponent = useTemplateRef("colour-panel");
+
     /**
      * Handle primary interaction with the SVG.
      * @param {Rgb} led
      * @param {Object} modifiers Contains bools for "alt", "ctrl", "meta", "shift".
      */
     function handlePrimary(led, modifiers) {
-      led.r = 200;
+      const newColor = colourPanelComponent.value.currentColourRgb;
+      led.setFrom(newColor);
     }
 
     /**
@@ -50,9 +52,12 @@ export default {
      */
     function handleSecondary(led, modifiers) {
       led.r = 0;
+      led.g = 0;
+      led.b = 0;
     }
 
     return {
+      colourPanelComponent,
       handlePrimary,
       handleSecondary
     };
@@ -65,6 +70,6 @@ export default {
     @interactPrimary="handlePrimary"
     @interactSecondary="handleSecondary"
   />
-  <ColourPanel />
+  <ColourPanel ref="colour-panel" />
   `
 }
