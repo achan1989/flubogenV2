@@ -4,11 +4,13 @@
 
 import { appState } from '/state/AppState.js';
 import AnimationMatrixEditor from "/components/animation/AnimationMatrixEditor.js";
+import PlaybackControls from "/components/animation/PlaybackControls.js";
 
 
 export default {
   components: {
     AnimationMatrixEditor,
+    PlaybackControls,
   },
 
   setup() {
@@ -18,7 +20,7 @@ export default {
   },
 
   template: /*html*/ `
-  <p>Current animation: {{appState.animations.currentlyEditingTitle}}</p>
+  <PlaybackControls />
   <hr />
   <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">
     <AnimationMatrixEditor :matrixDef :matrixIndex :animation="appState.animations.currentlyEditing" :frameNum="0" />
