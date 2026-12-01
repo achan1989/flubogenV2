@@ -70,13 +70,13 @@ export class AnimationCollection {
     const [kind, idx] = this.currentlyEditingSlot;
     switch (kind) {
       case AnimationKind.STARTUP:
-        return "startup animation";
+        return "Startup animation";
       case AnimationKind.IDLE:
-        return "idle animation";
+        return "Idle animation";
       case AnimationKind.RANDOM:
-        return "random " + idx;
+        return "Random " + idx;
       case AnimationKind.COMMAND:
-        return "command " + idx;
+        return "Command " + idx;
       default:
         throw new Error(`Invalid kind ${kind}`);
     }
