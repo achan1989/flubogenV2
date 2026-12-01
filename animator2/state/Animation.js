@@ -17,7 +17,7 @@ export class Animation {
    * @param {ProtogenDefinition} protogenDef
    */
   constructor(protogenDef) {
-    this._nFrames = 1;
+    this._nFrames = 5;
 
     this._matricesFrames = [];
     for (const matrixDef of protogenDef.matrices) {
@@ -47,6 +47,10 @@ export class FrameList {
    */
   constructor(matrixDef) {
     this._frames = [];
+    this._frames.push(new Frame(matrixDef));
+    this._frames.push(new Frame(matrixDef));
+    this._frames.push(new Frame(matrixDef));
+    this._frames.push(new Frame(matrixDef));
     this._frames.push(new Frame(matrixDef));
   }
 
