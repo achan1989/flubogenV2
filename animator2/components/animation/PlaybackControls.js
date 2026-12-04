@@ -2,11 +2,25 @@
  * The animation playback controls under the animation selector.
  */
 
+import { computed } from 'vue';
 import { appState } from '/state/AppState.js';
 
 
 const Scrubber = {
-  props: {},
+  props: {
+    numFrames: {
+      type: Number,
+      required: true,
+    },
+    displayFrameIdx: {
+      type: Number,
+      required: true,
+    },
+  },
+
+  emits: {
+    "update:displayFrameIdx": (value) => { return Number.isSafeInteger(value) && value > 0; },
+  },
 
   setup(props, context) {
     return {};
@@ -14,7 +28,9 @@ const Scrubber = {
 
   template: /*html*/ `
   <div class="flex-col center">
-    <input type="range" min="0" step="1">
+    <input type="range" min="1" step="1" :max="numFrames"
+      :value="displayFrameIdx"
+      @input="$emit('update:displayFrameIdx', parseInt($event.target.value))" >
     <span>
       <button>▶</button>
       <button>⏹</button>
@@ -25,7 +41,16 @@ const Scrubber = {
 
 
 const FrameCtlAndTimecode = {
-  props: {},
+  props: {
+    numFrames: {
+      type: Number,
+      required: true,
+    },
+    displayFrameIdx: {
+      type: Number,
+      required: true,
+    },
+  },
 
   setup(props, context) {
     return {};
@@ -36,7 +61,7 @@ const FrameCtlAndTimecode = {
     <span>
       <button>⏮</button>
       <button>ᐊ</button>
-      <span>n/m</span>
+      <span>{{displayFrameIdx}}/{{numFrames}}</span>
       <button>ᐅ</button>
       <button>⏭</button>
     </span>
@@ -47,22 +72,40 @@ const FrameCtlAndTimecode = {
 
 
 export default {
+  props: {
+    animation: {
+      type: Object, /* Animation */
+      required: true,
+    },
+    displayFrameIdx: {
+      type: Number,
+      required: true,
+    },
+  },
+
+  emits: {
+    "update:displayFrameIdx": (value) => { return Number.isSafeInteger(value) && value > 0; },
+  },
+
   components: {
     Scrubber,
     FrameCtlAndTimecode,
   },
 
-  setup() {
+  setup(props, context) {
+    const numFrames = computed(() => { return props.animation.numFrames; })
+
     return {
       appState,
+      numFrames,
     };
   },
 
   template: /*html*/ `
   <div class="flex-row spread">
     <span>{{appState.animations.currentlyEditingTitle}}</span>
-    <Scrubber />
-    <FrameCtlAndTimecode />
+    <Scrubber :numFrames :displayFrameIdx @update:display-frame-idx="$emit('update:displayFrameIdx', $event)" />
+    <FrameCtlAndTimecode :numFrames :displayFrameIdx />
   </div>
   `
 }
