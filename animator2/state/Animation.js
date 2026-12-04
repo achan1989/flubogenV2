@@ -1,8 +1,24 @@
+import { appState } from "/state/AppState.js";
+
+
 /**
  * Defines an animation across multiple matrices.
  */
 export class Animation {
-  _nFrames;
+  /**
+   * 36000 is enough for 10 minutes at 60 fps.
+   */
+  static get MAX_NUM_FRAMES() { return 36000; }
+
+  get numFrames() { return this._numFrames; }
+  setNumFrames(n) {
+    if (!Number.isSafeInteger(n)) { throw new Error("Not an integer"); }
+    if (n < 1) { throw new Error("Must be at least 1"); }
+    if (n > Animation.MAX_NUM_FRAMES) { throw new Error(`Too high (limit ${Animation.MAX_NUM_FRAMES})`); }
+    this._numFrames = n;
+    this._ensureFrameStorage();
+  }
+  _numFrames;
 
   /**
    * For each matrix, a list of frames.
@@ -17,7 +33,7 @@ export class Animation {
    * @param {ProtogenDefinition} protogenDef
    */
   constructor(protogenDef) {
-    this._nFrames = 5;
+    this._numFrames = 5;
 
     this._matricesFrames = [];
     for (const matrixDef of protogenDef.matrices) {
@@ -33,12 +49,32 @@ export class Animation {
   framesForMatrix(index) {
     return this._matricesFrames[index];
   }
+
+  /**
+   * When the user changes numFrames, ensure there are that many frames in each matrix's FrameList.
+   */
+  _ensureFrameStorage() {
+    const n = this._numFrames;
+    // A bit dodgy -- we're reading global state that includes ourself, and the modules have a
+    // circular dependency. But this is more ergonomic to use than requiring the protogenDef as
+    // as a parameter.
+    const protogenDef = appState.protogenDef;
+
+    // Increasingly dodgy. We rely on the protogenDef.matrices having not changed between now and
+    // the time this Animation was first created. That's probably fine now, but
+    // TODO: could do with revisiting this once we start implementing custom matrices.
+    protogenDef.matrices.forEach((matrixDef, index) => {
+      const frameList = this.framesForMatrix(index);
+      frameList._ensureFrameStorage(n, matrixDef);
+    });
+  }
 }
 
 /**
  * A list of frames for a single matrix.
  */
 export class FrameList {
+   /** @type {Frame[]} */
   _frames;
 
   /**
@@ -61,6 +97,28 @@ export class FrameList {
    */
   frame(n) {
     return this._frames[n];
+  }
+
+  /**
+   * Ensure there are that many frames in the FrameList.
+   * @param {Number} n
+   * @param {MatrixDefinition} matrixDef
+   */
+  _ensureFrameStorage(n, matrixDef) {
+    const startingLength = this._frames.length;
+    if (startingLength === n) { return; }
+
+    if (startingLength < n) {
+      const deficit = n - startingLength;
+      for (let i = 0; i < deficit; i++) {
+        this._frames.push(new Frame(matrixDef));
+      }
+    }
+
+    if (startingLength > n) {
+      // Remove all items from index n onward.
+      this._frames.splice(n);
+    }
   }
 }
 
