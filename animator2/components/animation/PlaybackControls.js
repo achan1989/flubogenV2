@@ -88,12 +88,40 @@ const FrameCtlAndTimecode = {
       type: Number,
       required: true,
     },
+    framePeriodMs: {
+      type: Number,
+      required: true,
+    },
   },
 
   emits: ["goToStart", "goBack", "goForward", "goToEnd"],
 
   setup(props, context) {
-    return {};
+    const numberFormat = new Intl.NumberFormat(
+      undefined, {minimumIntegerDigits: 2, minimumFractionDigits: 2, maximumFractionDigits: 2}
+    );
+
+    function formatTimeCode(timeMs) {
+      const timeAsSecs = timeMs / 1000;
+      const timeAsMins = timeAsSecs / 60;
+
+      const wholeMinutes = Math.floor(timeAsMins);
+      // Fractional
+      const remainderSecs = timeAsSecs - (wholeMinutes * 60);
+      //const remainderMs = timeMs - (wholeMinutes *  60 * 1000) - (remainderSecs * 1000);
+      return `${wholeMinutes}:${numberFormat.format(remainderSecs)}`;
+    }
+
+    function timecodeText() {
+      const frameIdx = props.displayFrameIdx - 1;
+      const msUntilNow = frameIdx * props.framePeriodMs;
+      const msTotalDuration = props.numFrames * props.framePeriodMs;
+      return `${formatTimeCode(msUntilNow)}/${formatTimeCode(msTotalDuration)}`;
+    }
+  
+    return {
+      timecodeText,
+    };
   },
 
   template: /*html*/ `
@@ -105,7 +133,7 @@ const FrameCtlAndTimecode = {
       <button @click="$emit('goForward')">ᐅ</button>
       <button @click="$emit('goToEnd')">⏭</button>
     </span>
-    <span>0:00.00/0:00.00</span>
+    <span>{{timecodeText()}}</span>
   </div>
   `
 }
@@ -123,6 +151,10 @@ export default {
     },
     playbackState: {
       type: Number, /* PlaybackState enum */
+      required: true,
+    },
+    framePeriodMs: {
+      type: Number,
       required: true,
     },
   },
@@ -162,7 +194,7 @@ export default {
       @stop="$emit('stop')"
     />
     <FrameCtlAndTimecode
-      :numFrames :displayFrameIdx
+      :numFrames :displayFrameIdx :framePeriodMs
       @goToStart="$emit('goToStart')"
       @goBack="$emit('goBack')"
       @goForward="$emit('goForward')"

@@ -114,6 +114,7 @@ export default {
     :animation="appState.animations.currentlyEditing"
     v-model:display-frame-idx="displayFrameIdx"
     :playbackState
+    :framePeriodMs
     @play="handlePlayButton"
     @stop="handleStopButton"
     @goToStart="handleGoToStart"
