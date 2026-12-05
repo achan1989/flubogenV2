@@ -26,6 +26,13 @@ export class Animation {
    */
   _matricesFrames;
 
+  get fps() { return this._fps; }
+  set fps(n) {
+    if (!Number.isSafeInteger(n)) { throw new Error("Not an integer"); }
+    if (n < 1) { throw new Error("Must be at least 1"); }
+    if (n > 200) { console.warn("Limiting fps to 200"); n = 200; }
+    this._fps = n;
+  }
   _fps;
 
   /**
@@ -39,6 +46,8 @@ export class Animation {
     for (const matrixDef of protogenDef.matrices) {
       this._matricesFrames.push(new FrameList(matrixDef));
     }
+
+    this._fps = 1;
   }
 
   /**

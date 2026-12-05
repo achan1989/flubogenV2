@@ -4,6 +4,10 @@
 
 import { computed } from 'vue';
 import { appState } from '/state/AppState.js';
+import { Enum } from "/scripts/Enum.js";
+
+
+export const PlaybackState = Enum("STOPPED", "PLAYING");
 
 
 const Scrubber = {
@@ -16,14 +20,49 @@ const Scrubber = {
       type: Number,
       required: true,
     },
+    playbackState: {
+      type: Number, /* PlaybackState enum */
+      required: true,
+    },
   },
 
   emits: {
     "update:displayFrameIdx": (value) => { return Number.isSafeInteger(value) && value > 0; },
+    "play": null,
+    "stop": null,
   },
 
   setup(props, context) {
-    return {};
+    const emit = context.emit;
+
+    const playOrStopText = computed(() => {
+      switch (props.playbackState) {
+        case PlaybackState.STOPPED:
+          return "▶";
+        case PlaybackState.PLAYING:
+          return "⏹";
+        default:
+          throw new Error(`Unknown PlaybackState: ${props.playbackState} (${typeof props.playbackState})`);
+      }
+    });
+
+    function emitPlayOrStop(_evt) {
+      switch (props.playbackState) {
+        case PlaybackState.STOPPED:
+          emit("play");
+          break;
+        case PlaybackState.PLAYING:
+          emit("stop");
+          break;
+        default:
+          throw new Error(`Unknown PlaybackState: ${props.playbackState} (${typeof props.playbackState})`);
+      }
+    }
+
+    return {
+      playOrStopText,
+      emitPlayOrStop,
+    };
   },
 
   template: /*html*/ `
@@ -32,8 +71,7 @@ const Scrubber = {
       :value="displayFrameIdx"
       @input="$emit('update:displayFrameIdx', parseInt($event.target.value))" >
     <span>
-      <button>▶</button>
-      <button>⏹</button>
+      <button @click="emitPlayOrStop" >{{playOrStopText}}</button>
     </span>
   </div>
   `
@@ -81,10 +119,16 @@ export default {
       type: Number,
       required: true,
     },
+    playbackState: {
+      type: Number, /* PlaybackState enum */
+      required: true,
+    },
   },
 
   emits: {
     "update:displayFrameIdx": (value) => { return Number.isSafeInteger(value) && value > 0; },
+    "play": null,
+    "stop": null,
   },
 
   components: {
@@ -104,7 +148,13 @@ export default {
   template: /*html*/ `
   <div class="flex-row spread">
     <span>{{appState.animations.currentlyEditingTitle}}</span>
-    <Scrubber :numFrames :displayFrameIdx @update:display-frame-idx="$emit('update:displayFrameIdx', $event)" />
+    <Scrubber
+      :numFrames
+      :displayFrameIdx @update:display-frame-idx="$emit('update:displayFrameIdx', $event)"
+      :playbackState
+      @play="$emit('play')"
+      @stop="$emit('stop')"
+    />
     <FrameCtlAndTimecode :numFrames :displayFrameIdx />
   </div>
   `
