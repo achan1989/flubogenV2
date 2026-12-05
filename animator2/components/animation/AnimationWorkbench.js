@@ -59,6 +59,19 @@ export default {
       stopAnimation();
     }
 
+    function handleGoToStart() { currentFrameIdx.value = 0; }
+    function handleGoToEnd() { currentFrameIdx.value = numFrames.value - 1; }
+    function handleGoBack() {
+      const newFrameIdx = currentFrameIdx.value - 1;
+      if (newFrameIdx >= 0) { currentFrameIdx.value = newFrameIdx; }
+      else /* wrap */ { currentFrameIdx.value = numFrames.value - 1; }
+    }
+    function handleGoForward() {
+      const newFrameIdx = currentFrameIdx.value + 1;
+      if (newFrameIdx < numFrames.value) { currentFrameIdx.value = newFrameIdx; }
+      else /* wrap */ { currentFrameIdx.value = 0; }
+    }
+
     // When the user changes animations, stop playing and switch to the first frame.
     watchEffect(() => {
       if ((thisCurrentlyEditing.value === null) || (thisCurrentlyEditing.value != appState.animations.currentlyEditing)) {
@@ -89,6 +102,10 @@ export default {
       framePeriodMs,
       handlePlayButton,
       handleStopButton,
+      handleGoToStart,
+      handleGoToEnd,
+      handleGoBack,
+      handleGoForward,
     };
   },
 
@@ -99,6 +116,10 @@ export default {
     :playbackState
     @play="handlePlayButton"
     @stop="handleStopButton"
+    @goToStart="handleGoToStart"
+    @goBack="handleGoBack"
+    @goForward="handleGoForward"
+    @goToEnd="handleGoToEnd"
   />
   <hr />
   <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">

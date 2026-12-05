@@ -90,6 +90,8 @@ const FrameCtlAndTimecode = {
     },
   },
 
+  emits: ["goToStart", "goBack", "goForward", "goToEnd"],
+
   setup(props, context) {
     return {};
   },
@@ -97,11 +99,11 @@ const FrameCtlAndTimecode = {
   template: /*html*/ `
   <div class="flex-col right">
     <span>
-      <button>⏮</button>
-      <button>ᐊ</button>
+      <button @click="$emit('goToStart')">⏮</button>
+      <button @click="$emit('goBack')">ᐊ</button>
       <span>{{displayFrameIdx}}/{{numFrames}}</span>
-      <button>ᐅ</button>
-      <button>⏭</button>
+      <button @click="$emit('goForward')">ᐅ</button>
+      <button @click="$emit('goToEnd')">⏭</button>
     </span>
     <span>0:00.00/0:00.00</span>
   </div>
@@ -129,6 +131,10 @@ export default {
     "update:displayFrameIdx": (value) => { return Number.isSafeInteger(value) && value > 0; },
     "play": null,
     "stop": null,
+    "goToStart": null,
+    "goBack": null,
+    "goForward": null,
+    "goToEnd": null,
   },
 
   components: {
@@ -155,7 +161,13 @@ export default {
       @play="$emit('play')"
       @stop="$emit('stop')"
     />
-    <FrameCtlAndTimecode :numFrames :displayFrameIdx />
+    <FrameCtlAndTimecode
+      :numFrames :displayFrameIdx
+      @goToStart="$emit('goToStart')"
+      @goBack="$emit('goBack')"
+      @goForward="$emit('goForward')"
+      @goToEnd="$emit('goToEnd')"
+    />
   </div>
   `
 }
