@@ -24,6 +24,18 @@ export class MatrixDefinition {
   get nCols() { return this.leds[0].length; }
 
   /**
+   * Is an LED present in the given position?
+   * @param {Number} rowIdx
+   * @param {Number} colIdx
+   * @returns {Boolean}
+   */
+  isLedPresent(rowIdx, colIdx) {
+    if (rowIdx < 0 || rowIdx >= this.nRows) return false;
+    if (colIdx < 0 || colIdx >= this.nCols) return false;
+    return this.leds[rowIdx][colIdx];
+  }
+
+  /**
    * Create a new MatrixDefinition with various configuration options.
    *
    * The config is a simple object.

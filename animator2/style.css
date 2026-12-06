@@ -1,3 +1,7 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
 body {
   background-color: #000000;
   color: #ffffff;
@@ -39,4 +43,21 @@ header nav button.active {
 
 .invisible {
   visibility: hidden;
+}
+
+.palette {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  flex: none; /* Don't grow or shrink */
+  justify-content: center;
+  padding-left: 10%;
+  padding-right: 10%;
+}
+
+.palette-entry {
+  padding: 0.75em;
+  border-style: solid;
+  border-width: medium;
+  border-color: #cccccc;
 }

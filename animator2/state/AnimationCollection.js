@@ -29,23 +29,58 @@ export class AnimationCollection {
    * Which animation is being edited.
    * Of the form [AnimationKind, index | null]
    */
-  get currentlyEditing() { return this._currentlyEditing; }
+  get currentlyEditingSlot() { return this._currentlyEditingSlot; }
   /**
    * Set which animation is being edited.
    * @param {AnimationKind} kind
    * @param {Number | null} index Null for the startup and idle animation.
    */
-  setCurrentlyEditing(kind, index) {
+  setCurrentlyEditingSlot(kind, index) {
     const kindEnum = AnimationKind.parse(kind);
     if ([AnimationKind.STARTUP, AnimationKind.IDLE].includes(kindEnum) && index !== null) {
-      throw new Error(`Can't setCurrentlyEditing(${kind}, ${index}) with an index for the startup or idle animation.`);
+      throw new Error(`Can't setCurrentlyEditingSlot(${kind}, ${index}) with an index for the startup or idle animation.`);
     }
     if (![AnimationKind.STARTUP, AnimationKind.IDLE].includes(kindEnum) && (typeof index !== "number")) {
-      throw new Error(`Can't setCurrentlyEditing(${kind}, ${index}) with a non-number index.`);
+      throw new Error(`Can't setCurrentlyEditingSlot(${kind}, ${index}) with a non-number index.`);
     }
-    this._currentlyEditing = [kindEnum, index];
+    this._currentlyEditingSlot = [kindEnum, index];
   }
-  _currentlyEditing;
+
+  /**
+   * The animation that is being edited.
+   * @return {Animation}
+   */
+  get currentlyEditing() {
+    const [kind, index] = this.currentlyEditingSlot;
+    switch (kind) {
+      case AnimationKind.STARTUP:
+        return this._startupAnimation;
+      case AnimationKind.IDLE:
+        return this._idleAnimation;
+      default:
+        return this.listForKind(kind).atIndex(index);
+    }
+  }
+
+  /**
+   * A friendly title for the animation being edited.
+   * @returns {String}
+   */
+  get currentlyEditingTitle() {
+    const [kind, idx] = this.currentlyEditingSlot;
+    switch (kind) {
+      case AnimationKind.STARTUP:
+        return "startup animation";
+      case AnimationKind.IDLE:
+        return "idle animation";
+      case AnimationKind.RANDOM:
+        return "random " + idx;
+      case AnimationKind.COMMAND:
+        return "command " + idx;
+      default:
+        throw new Error(`Invalid kind ${kind}`);
+    }
+  }
 
   /* --------- More complex stuff --------- */
 
@@ -66,7 +101,7 @@ export class AnimationCollection {
     collection._randomAnimations = new AnimationList();
     collection._commandAnimations = new AnimationList();
 
-    collection.setCurrentlyEditing(AnimationKind.STARTUP, null);
+    collection.setCurrentlyEditingSlot(AnimationKind.STARTUP, null);
 
     return collection;
   }
@@ -104,13 +139,13 @@ export class AnimationCollection {
    */
   moveCommandUp(index) {
     if (this._commandAnimations._moveUp(index)) {
-      const [currentKind, currentIdx] = this.currentlyEditing;
+      const [currentKind, currentIdx] = this.currentlyEditingSlot;
       if (currentKind === AnimationKind.COMMAND) {
         if (index === currentIdx) {
-          this.setCurrentlyEditing(currentKind, index - 1);
+          this.setCurrentlyEditingSlot(currentKind, index - 1);
         }
         else if (index - 1 === currentIdx) {
-          this.setCurrentlyEditing(currentKind, index);
+          this.setCurrentlyEditingSlot(currentKind, index);
         }
       }
     }
@@ -122,13 +157,13 @@ export class AnimationCollection {
    */
   moveCommandDown(index) {
     if (this._commandAnimations._moveDown(index)) {
-      const [currentKind, currentIdx] = this.currentlyEditing;
+      const [currentKind, currentIdx] = this.currentlyEditingSlot;
       if (currentKind === AnimationKind.COMMAND) {
         if (index === currentIdx) {
-          this.setCurrentlyEditing(currentKind, index + 1);
+          this.setCurrentlyEditingSlot(currentKind, index + 1);
         }
         else if (index + 1 === currentIdx) {
-          this.setCurrentlyEditing(currentKind, index);
+          this.setCurrentlyEditingSlot(currentKind, index);
         }
       }
     }
@@ -142,9 +177,9 @@ export class AnimationCollection {
     const randAnim = this.randomAnimations._removeAtIndex(randIndex);
     const newCmdIdx = this.commandAnimations._appendAnimation(randAnim) - 1;
 
-    const [currentKind, currentIdx] = this.currentlyEditing;
+    const [currentKind, currentIdx] = this.currentlyEditingSlot;
     if ((currentKind === AnimationKind.RANDOM) && (randIndex === currentIdx)) {
-      this.setCurrentlyEditing(AnimationKind.COMMAND, newCmdIdx);
+      this.setCurrentlyEditingSlot(AnimationKind.COMMAND, newCmdIdx);
     }
     this._resolveCurrentlyEditing(AnimationKind.RANDOM, randIndex);
   }
@@ -157,9 +192,9 @@ export class AnimationCollection {
     const cmdAnim = this.commandAnimations._removeAtIndex(cmdIndex);
     const newRandIdx = this.randomAnimations._appendAnimation(cmdAnim) - 1;
 
-    const [currentKind, currentIdx] = this.currentlyEditing;
+    const [currentKind, currentIdx] = this.currentlyEditingSlot;
     if ((currentKind === AnimationKind.COMMAND) && (cmdIndex === currentIdx)) {
-      this.setCurrentlyEditing(AnimationKind.RANDOM, newRandIdx);
+      this.setCurrentlyEditingSlot(AnimationKind.RANDOM, newRandIdx);
     }
     this._resolveCurrentlyEditing(AnimationKind.COMMAND, cmdIndex);
   }
@@ -178,12 +213,12 @@ export class AnimationCollection {
     const list = this.listForKind(kind);
     this._startupAnimation = list._replaceAtIndex(index, oldStartup);
 
-    const [currentKind, currentIdx] = this.currentlyEditing;
+    const [currentKind, currentIdx] = this.currentlyEditingSlot;
     if ((kind === currentKind) && (index === currentIdx)) {
-      this.setCurrentlyEditing(AnimationKind.STARTUP, null);
+      this.setCurrentlyEditingSlot(AnimationKind.STARTUP, null);
     }
     else if (currentKind === AnimationKind.STARTUP) {
-      this.setCurrentlyEditing(kind, index);
+      this.setCurrentlyEditingSlot(kind, index);
     }
   }
 
@@ -201,35 +236,35 @@ export class AnimationCollection {
     const list = this.listForKind(kind);
     this._idleAnimation = list._replaceAtIndex(index, oldIdle);
 
-    const [currentKind, currentIdx] = this.currentlyEditing;
+    const [currentKind, currentIdx] = this.currentlyEditingSlot;
     if ((kind === currentKind) && (index === currentIdx)) {
-      this.setCurrentlyEditing(AnimationKind.IDLE, null);
+      this.setCurrentlyEditingSlot(AnimationKind.IDLE, null);
     }
     else if (currentKind === AnimationKind.IDLE) {
-      this.setCurrentlyEditing(kind, index);
+      this.setCurrentlyEditingSlot(kind, index);
     }
   }
 
   /**
-   * When an animation is removed from a list, currentlyEditing can become stale or invalid.
+   * When an animation is removed from a list, currentlyEditingSlot can become stale or invalid.
    * Pick a new value if necessary.
    * @param {*} removedKind
    * @param {*} removedIdx
    */
   _resolveCurrentlyEditing(removedKind, removedIdx) {
     console.assert([AnimationKind.RANDOM, AnimationKind.COMMAND].includes(removedKind));
-    const [currentKind, currentIdx] = this._currentlyEditing;
+    const [currentKind, currentIdx] = this._currentlyEditingSlot;
     if (currentKind !== removedKind) return;
 
     const theList = this.listForKind(currentKind);
 
     if (theList.length == 0) {
       // None left, choose startup
-      this.setCurrentlyEditing(AnimationKind.STARTUP, null);
+      this.setCurrentlyEditingSlot(AnimationKind.STARTUP, null);
     }
     else if (removedIdx < currentIdx) {
       // Removed before, decrement
-      this.setCurrentlyEditing(currentKind, currentIdx - 1);
+      this.setCurrentlyEditingSlot(currentKind, currentIdx - 1);
     }
     else if (removedIdx > currentIdx) {
       // Removed after, noop
@@ -237,7 +272,7 @@ export class AnimationCollection {
     else if (removedIdx === currentIdx) {
       if (removedIdx >= theList.length) {
         // Deleted last, use new last
-        this.setCurrentlyEditing(currentKind, theList.length - 1);
+        this.setCurrentlyEditingSlot(currentKind, theList.length - 1);
       }
       else {
         // Deleted current, keep index

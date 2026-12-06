@@ -4,7 +4,7 @@
  */
 
 import { appState } from "/state/AppState.js";
-import AnimationsContent from "/components/AnimationsContent.js";
+import AnimationsContent from "/components/animation/AnimationsContent.js";
 import MenuContent from "/components/MenuContent.js";
 
 

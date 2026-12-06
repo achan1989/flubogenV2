@@ -24,6 +24,15 @@ export class Animation {
       this._matricesFrames.push(new FrameList(matrixDef));
     }
   }
+
+  /**
+   * Get the FrameList for a particular matrix.
+   * @param {Number} index Matrix index
+   * @returns 
+   */
+  framesForMatrix(index) {
+    return this._matricesFrames[index];
+  }
 }
 
 /**
@@ -39,6 +48,15 @@ export class FrameList {
   constructor(matrixDef) {
     this._frames = [];
     this._frames.push(new Frame(matrixDef));
+  }
+
+  /**
+   * Get a particular frame.
+   * @param {Number} n
+   * @returns {Frame}
+   */
+  frame(n) {
+    return this._frames[n];
   }
 }
 
@@ -108,7 +126,60 @@ export class Rgb {
     this.b = b;
   }
 
+  setFrom(otherRgb) {
+    this.r = otherRgb.r;
+    this.g = otherRgb.g;
+    this.b = otherRgb.b;
+  }
+
+  /**
+   * Like "rgb(31 120 50)"
+   * @returns {String}
+   */
+  asCssRgb() {
+    return `rgb(${this.r} ${this.g} ${this.b})`;
+  }
+
   constructor(r, g, b) {
     this.setRgb(r, g, b);
+  }
+
+  /**
+   * Parse a hex colour string to an Rgb object.
+   * Handles strings of the form #RGB #RGBA #RrGgBb #RrGgBbAa, though the alpha value is ignored.
+   * @param {String} hexString 
+   */
+  static fromHexString(hexString) {
+    // From https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/hex-color
+    // the three-value and four-value syntax means each component's number is duplicated:
+    // 2 means 22.
+
+    if (typeof hexString !== "string") { throw new Error("Not a string"); }
+    if (!hexString.substring(0, 1) === "#") { throw new Error("Not a hex string"); }
+    const nValues = hexString.length - 1;
+    if (![3, 4, 6, 8].includes(nValues)) { throw new Error("Bad hex string form"); }
+
+    const chars = Array.from(hexString);
+    chars.shift(); // Drop the leading hash
+    let components;
+
+    // Duplicate the numbers in the short-form cases.
+    if ([3, 4].includes(nValues)) {
+      components = chars.map((c) => c + c);
+    }
+    // Extract the first 3 components in the long-form cases.
+    else {
+      components = [];
+      for (let i=0; i<6; i+=2) {
+        components.push(chars[i] + chars[i+1]);
+      }
+    }
+
+    // We now have 3 or 4 long-form components, with the optional 4th being alpha.
+    // Drop it, if it exists.
+    if (components.length === 4) { components.pop(); }
+
+    const [r, g, b] = components.map((hexComponent) => parseInt(hexComponent, 16));
+    return new Rgb(r, g, b);
   }
 }
