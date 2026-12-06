@@ -2,10 +2,11 @@
  * The main animation editing area under the animation selector.
  */
 
-import { ref, computed, onBeforeUnmount, watch, watchEffect } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch, watchEffect } from 'vue';
 import { appState } from '/state/AppState.js';
 import AnimationMatrixEditor from "/components/animation/AnimationMatrixEditor.js";
 import PlaybackControls, { PlaybackState } from "/components/animation/PlaybackControls.js";
+import { useShortcuts } from "/state/Shortcuts.js";
 
 
 export default {
@@ -89,8 +90,19 @@ export default {
       }
     });
 
+    const shortcuts = useShortcuts();
+
+    onMounted(() => {
+      shortcuts.addHandler("nextFrame", handleGoForward);
+      shortcuts.addHandler("prevFrame", handleGoBack);
+    });
+
     // Stop any in-progress animation (cleaning up the animation timer) when the component is destroyed.
-    onBeforeUnmount(() => stopAnimation());
+    onBeforeUnmount(() => {
+      stopAnimation();
+      shortcuts.removeHandler("nextFrame", handleGoForward);
+      shortcuts.removeHandler("prevFrame", handleGoBack);
+    });
 
     return {
       appState,
