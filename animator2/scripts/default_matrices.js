@@ -6,11 +6,9 @@ import { MatrixDefinition } from "/state/MatrixDefinition.js"
 
 
 export function defaultFace() {
-  const def = new MatrixDefinition();
-  def.name = "face";
   const O = true;
   const ˑ = false;
-  def.leds = [
+  const leds = [
     [O,O,O,O,O,O,O,O,O,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,O,O,O,O,O,O,O,O,O],
     [O,O,O,O,O,O,O,O,O,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,O,O,O,O,O,O,O,O,O],
     [O,O,O,O,O,O,O,O,O,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,O,O,O,O,O,O,O,O,O],
@@ -22,7 +20,10 @@ export function defaultFace() {
     [O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O],
     [O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O],
   ];
-  return def;
+  return new MatrixDefinition({
+    name: "face",
+    leds: leds,
+  });
 }
 
 function smallLogoLeds() {
@@ -41,25 +42,23 @@ function smallLogoLeds() {
 }
 
 export function defaultCheeks() {
-  const def = new MatrixDefinition();
-  def.name = "cheeks";
-  def.leds = smallLogoLeds();
-  return def;
+  return new MatrixDefinition({
+    name: "cheeks",
+    leds: smallLogoLeds(),
+  });
 }
 
 export function defaultShoulders() {
-  const def = new MatrixDefinition();
-  def.name = "shoulders";
-  def.leds = smallLogoLeds();
-  return def;
+  return new MatrixDefinition({
+    name: "shoulders",
+    leds: smallLogoLeds(),
+  });
 }
 
 export function defaultLegs() {
-  const def = new MatrixDefinition();
-  def.name = "legs";
   const O = true;
   const ˑ = false;
-  def.leds = [
+  const leds = [
     [ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ],
     [ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ],
     [ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ],
@@ -76,5 +75,8 @@ export function defaultLegs() {
     [ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ],
     [ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ],
   ];
-  return def;
+  return new MatrixDefinition({
+    name: "legs",
+    leds: leds,
+  });
 }
