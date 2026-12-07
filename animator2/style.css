@@ -73,6 +73,9 @@ header nav button.active {
 .flex-row.spread {
   justify-content: space-between;
 }
+.flex-row.buttonspaced {
+  column-gap: 0.5em;
+}
 
 .flex-col {
   display: flex;
@@ -87,4 +90,7 @@ header nav button.active {
 }
 .flex-col.right {
   align-items: end;
+}
+.flex-col.playback-controls {
+  row-gap: 1.25em;
 }

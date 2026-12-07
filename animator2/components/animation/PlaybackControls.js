@@ -2,12 +2,62 @@
  * The animation playback controls under the animation selector.
  */
 
-import { computed } from 'vue';
+import { computed, ref, useId, useTemplateRef } from 'vue';
 import { appState } from '/state/AppState.js';
 import { Enum } from "/scripts/Enum.js";
 
 
 export const PlaybackState = Enum("STOPPED", "PLAYING");
+
+
+const TitleAndExpander = {
+  props: {
+    title: {
+      type: String,
+      required: true,
+    },
+    isExpandedControlsShown: {
+      type: Boolean,
+      required: true,
+    },
+  },
+
+  emits: ["expandSettings", "collapseSettings"],
+
+  setup(props, context) {
+    const emit = context.emit;
+    const checkboxId = useId();
+    const checkboxNode = useTemplateRef("checkbox");
+
+    function handleCheckboxChange() {
+      if (checkboxNode.value.checked) {
+        emit("expandSettings");
+      }
+      else {
+        emit("collapseSettings");
+      }
+    }
+
+    return {
+      checkboxId,
+      handleCheckboxChange,
+    };
+  },
+
+  template: /*html*/ `
+  <div class="flex-col">
+    <span>{{title}}</span>
+    <span>
+      <input type="checkbox"
+        :id="checkboxId" ref="checkbox"
+        :checked="isExpandedControlsShown"
+        @change="handleCheckboxChange"
+      />
+      <label :for="checkboxId">Show more controls</label>
+    </span>
+  </div>
+  `
+}
 
 
 const Scrubber = {
@@ -170,36 +220,54 @@ export default {
   },
 
   components: {
+    TitleAndExpander,
     Scrubber,
     FrameCtlAndTimecode,
   },
 
   setup(props, context) {
-    const numFrames = computed(() => { return props.animation.numFrames; })
+    const numFrames = computed(() => { return props.animation.numFrames; });
+    const isExpandedControlsShown = ref(true);
 
     return {
       appState,
       numFrames,
+      isExpandedControlsShown,
     };
   },
 
   template: /*html*/ `
-  <div class="flex-row spread">
-    <span>{{appState.animations.currentlyEditingTitle}}</span>
-    <Scrubber
-      :numFrames
-      :displayFrameIdx @update:display-frame-idx="$emit('update:displayFrameIdx', $event)"
-      :playbackState
-      @play="$emit('play')"
-      @stop="$emit('stop')"
-    />
-    <FrameCtlAndTimecode
-      :numFrames :displayFrameIdx :framePeriodMs
-      @goToStart="$emit('goToStart')"
-      @goBack="$emit('goBack')"
-      @goForward="$emit('goForward')"
-      @goToEnd="$emit('goToEnd')"
-    />
+  <div class="flex-col playback-controls">
+    <div class="flex-row spread">
+      <TitleAndExpander
+        :title="appState.animations.currentlyEditingTitle"
+        :isExpandedControlsShown
+        @expandSettings="isExpandedControlsShown = true"
+        @collapseSettings="isExpandedControlsShown = false"
+      />
+      <Scrubber
+        :numFrames
+        :displayFrameIdx @update:display-frame-idx="$emit('update:displayFrameIdx', $event)"
+        :playbackState
+        @play="$emit('play')"
+        @stop="$emit('stop')"
+      />
+      <FrameCtlAndTimecode
+        :numFrames :displayFrameIdx :framePeriodMs
+        @goToStart="$emit('goToStart')"
+        @goBack="$emit('goBack')"
+        @goForward="$emit('goForward')"
+        @goToEnd="$emit('goToEnd')"
+      />
+    </div>
+    <div class="flex-row buttonspaced" v-if="isExpandedControlsShown">
+      <button>Add frame before</button>
+      <button>Add frame after</button>
+      <button>Copy frame</button>
+      <button>Paste frame</button>
+      <button>Clear frame</button>
+      <button>Remove frame</button>
+    </div>
   </div>
   `
 }
