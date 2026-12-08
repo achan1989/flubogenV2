@@ -23,6 +23,7 @@ export class Animation {
   /**
    * For each matrix, a list of frames.
    * Access as `_matricesFrames[matrix_num]`
+   * @type {FrameList[]}
    */
   _matricesFrames;
 
@@ -53,10 +54,88 @@ export class Animation {
   /**
    * Get the FrameList for a particular matrix.
    * @param {Number} index Matrix index
-   * @returns 
+   * @returns {FrameList}
    */
   framesForMatrix(index) {
     return this._matricesFrames[index];
+  }
+
+  /**
+   * Insert a blank frame at `index` (pushing the existing frame one later), for all matrices.
+   * @param {Number} index
+   */
+  addFrameAt(index) {
+    if (this.numFrames === Animation.MAX_NUM_FRAMES) {
+      throw new Error(`Too many frames (limit ${Animation.MAX_NUM_FRAMES})`);
+    }
+    this._forAllMatricesFrameList((frameList, matrixDef) => {
+      frameList.addFrameAt(index, matrixDef);
+    });
+    this.setNumFrames(this.numFrames + 1);
+  }
+
+  /**
+   * Insert a blank frame after `index`, for all matrices.
+   * @param {Number} index
+   */
+  addFrameAfter(index) {
+    if (this.numFrames === Animation.MAX_NUM_FRAMES) {
+      throw new Error(`Too many frames (limit ${Animation.MAX_NUM_FRAMES})`);
+    }
+    this._forAllMatricesFrameList((frameList, matrixDef) => {
+      frameList.addFrameAfter(index, matrixDef);
+    });
+    this.setNumFrames(this.numFrames + 1);
+  }
+
+  /**
+   * Clear the frame (set to all-black) at `index`, for all matrices.
+   * @param {Number} index
+   */
+  clearFrameAt(index) {
+    this._forAllMatricesFrameList((frameList, matrixDef) => {
+      frameList.clearFrameAt(index);
+    });
+  }
+
+  /**
+   * Remove the frame at `index`, for all matrices.
+   * @param {Number} index
+   */
+  removeFrameAt(index) {
+    this._forAllMatricesFrameList((frameList, matrixDef) => {
+      frameList.removeFrameAt(index);
+    });
+    this.setNumFrames(this.numFrames - 1);
+  }
+
+  /**
+   * Clone the frame at `index`, for all matrices.
+   * @param {Number} index
+   * @returns {FrameList[]} a list of one FrameList per matrix.
+   */
+  cloneFrameForCopyPaste(index) {
+    const clonedMatricesFrames = [];
+    for (const matrixFrameList of this._matricesFrames) {
+      clonedMatricesFrames.push(matrixFrameList.cloneFrameForCopyPaste(index));
+    }
+    return clonedMatricesFrames;
+  }
+
+  /**
+   * Paste a copied frame into `index`, for all matrices.
+   * @param {Number} index
+   * @param {FrameList[]} clonedFrameList From `cloneFrameForCopyPaste()`
+   */
+  pasteFrameInto(index, clonedFrameList) {
+    if (clonedFrameList.length !== this._matricesFrames.length) {
+      throw new Error("Invalid paste source, wrong matrices count");
+    }
+    for (let matrixIdx = 0; matrixIdx < this._matricesFrames.length; matrixIdx++) {
+      const srcFrameList = clonedFrameList[matrixIdx];
+      const dstFrameList = this._matricesFrames[matrixIdx];
+      dstFrameList.pasteFrameInto(index, srcFrameList);
+    }
   }
 
   /**
@@ -64,6 +143,16 @@ export class Animation {
    */
   _ensureFrameStorage() {
     const n = this._numFrames;
+    this._forAllMatricesFrameList((frameList, matrixDef) => {
+      frameList._ensureFrameStorage(n, matrixDef);
+    });
+  }
+
+  /**
+   * For each matrix, execute a provided function on its FrameList.
+   * @param {*} callbackFn Of the form (frameList, matrixDef) => {...}
+   */
+  _forAllMatricesFrameList(callbackFn) {
     // A bit dodgy -- we're reading global state that includes ourself, and the modules have a
     // circular dependency. But this is more ergonomic to use than requiring the protogenDef as
     // as a parameter.
@@ -74,7 +163,7 @@ export class Animation {
     // TODO: could do with revisiting this once we start implementing custom matrices.
     protogenDef.matrices.forEach((matrixDef, index) => {
       const frameList = this.framesForMatrix(index);
-      frameList._ensureFrameStorage(n, matrixDef);
+      callbackFn(frameList, matrixDef);
     });
   }
 }
@@ -102,6 +191,80 @@ export class FrameList {
    */
   frame(n) {
     return this._frames[n];
+  }
+
+  /**
+   * Insert a blank frame at `index`, pushing the existing frame one later.
+   * @param {Number} index
+   * @param {MatrixDefinition} matrixDef
+   */
+  addFrameAt(index, matrixDef) {
+    if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
+    if (this._frames.at(index) === undefined) { throw new Error("Bad index"); }
+    this._frames.splice(index, 0, new Frame(matrixDef));
+  }
+
+  /**
+   * Insert a blank frame after `index`.
+   * @param {Number} index
+   * @param {MatrixDefinition} matrixDef
+   */
+  addFrameAfter(index, matrixDef) {
+    if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
+    if (this._frames.at(index) === undefined) { throw new Error("Bad index"); }
+    const insertAt = index + 1;
+    this._frames.splice(insertAt, 0, new Frame(matrixDef));
+  }
+
+  /**
+   * Clear the frame at `index` to all-black.
+   * @param {Number} index
+   */
+  clearFrameAt(index) {
+    if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
+    const frame = this.frame(index);
+    if (frame === undefined) { throw new Error("Bad index"); }
+    frame.clear();
+  }
+
+  /**
+   * Remove the frame at `index`.
+   * @param {Number} index
+   */
+  removeFrameAt(index) {
+    if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
+    if (this._frames.at(index) === undefined) { throw new Error("Bad index"); }
+    this._frames.splice(index, 1);
+  }
+
+  /**
+   * Clone the frame at `index` and place it into a new FrameList (at index 0).
+   * @param {Number} index
+   * @returns {FrameList}
+   */
+  cloneFrameForCopyPaste(index) {
+    if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
+    const frame = this._frames.at(index);
+    if (frame === undefined) { throw new Error("Bad index"); }
+
+    const hackedDef = {nRows: 1, nCols: 1};
+    const newFrameList = new FrameList(hackedDef);
+    newFrameList._frames[0] = frame.clone();
+    return newFrameList;
+  }
+
+  /**
+   * Paste a copied frame into `index`.
+   * @param {Number} index
+   * @param {FrameList} clonedFrameList From `cloneFrameForCopyPaste()`
+   */
+  pasteFrameInto(index, clonedFrameList) {
+    if (clonedFrameList._frames.length !== 1) {
+      throw new Error("Invalid paste source, not a single frame");
+    }
+    if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
+    if (this._frames.at(index) === undefined) { throw new Error("Bad index"); }
+    this._frames[index] = clonedFrameList._frames[0].clone();
   }
 
   /**
@@ -154,6 +317,37 @@ export class Frame {
       this.leds.push(rowLeds);
     }
   }
+
+  /**
+   * Clear the frame to all-black.
+   */
+  clear() {
+    for (const rowLeds of this.leds) {
+      for (const led of rowLeds) {
+        led.clear();
+      }
+    }
+  }
+
+  /**
+   * Make a deep clone of this frame.
+   * @returns {Frame}
+   */
+  clone() {
+    // Avert your eyes...
+    const nRows = this.leds.length;
+    const nCols = this.leds[0].length;
+    const hackedDef = {nRows, nCols};
+    const clone = new Frame(hackedDef);
+    for (let rowNum = 0; rowNum < nRows; rowNum++) {
+      for (let colNum = 0; colNum < nCols; colNum++) {
+        const srcLed = this.leds[rowNum][colNum];
+        const dstLed = clone.leds[rowNum][colNum];
+        dstLed.setFrom(srcLed);
+      }
+    }
+    return clone;
+  }
 }
 
 /**
@@ -197,6 +391,12 @@ export class Rgb {
     this.r = otherRgb.r;
     this.g = otherRgb.g;
     this.b = otherRgb.b;
+  }
+
+  clear() {
+    this._r = 0;
+    this._g = 0;
+    this._b = 0;
   }
 
   /**

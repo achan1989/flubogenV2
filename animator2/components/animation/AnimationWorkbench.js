@@ -28,6 +28,8 @@ export default {
     const animationTimerId = ref(null);
     const framePeriodMs = computed(() => { return 1000 / appState.animations.currentlyEditing.fps; });
 
+    const copiedFrame = ref(null);
+
     function stopAnimation() {
       if (animationTimerId.value !== null) {
         clearInterval(animationTimerId.value);
@@ -73,6 +75,36 @@ export default {
       else /* wrap */ { currentFrameIdx.value = 0; }
     }
 
+    function addFrameHere() {
+      appState.animations.currentlyEditing.addFrameAt(currentFrameIdx.value);
+    }
+
+    function addFrameAfter() {
+      appState.animations.currentlyEditing.addFrameAfter(currentFrameIdx.value);
+      currentFrameIdx.value += 1;
+    }
+
+    function copyFrame() {
+      copiedFrame.value = appState.animations.currentlyEditing.cloneFrameForCopyPaste(currentFrameIdx.value);
+    }
+
+    function pasteFrame() {
+      console.assert(copiedFrame.value !== null);
+      appState.animations.currentlyEditing.pasteFrameInto(currentFrameIdx.value, copiedFrame.value);
+    }
+
+    function clearFrame() {
+      appState.animations.currentlyEditing.clearFrameAt(currentFrameIdx.value);
+    }
+
+    function removeFrame() {
+      const numFramesBeforeRemove = appState.animations.currentlyEditing.numFrames;
+      if (numFramesBeforeRemove === 1) { throw new Error("Can't remove last frame"); }
+      const removeIdx = currentFrameIdx.value;
+      if (currentFrameIdx.value === (numFramesBeforeRemove - 1)) { currentFrameIdx.value -= 1; }
+      appState.animations.currentlyEditing.removeFrameAt(removeIdx);
+    }
+
     // When the user changes animations, stop playing and switch to the first frame.
     watchEffect(() => {
       if ((thisCurrentlyEditing.value === null) || (thisCurrentlyEditing.value != appState.animations.currentlyEditing)) {
@@ -112,12 +144,19 @@ export default {
       playbackState,
       animationTimerId,
       framePeriodMs,
+      copiedFrame,
       handlePlayButton,
       handleStopButton,
       handleGoToStart,
       handleGoToEnd,
       handleGoBack,
       handleGoForward,
+      addFrameHere,
+      addFrameAfter,
+      copyFrame,
+      pasteFrame,
+      clearFrame,
+      removeFrame,
     };
   },
 
@@ -127,12 +166,19 @@ export default {
     v-model:display-frame-idx="displayFrameIdx"
     :playbackState
     :framePeriodMs
+    :canPaste="copiedFrame !== null"
     @play="handlePlayButton"
     @stop="handleStopButton"
     @goToStart="handleGoToStart"
     @goBack="handleGoBack"
     @goForward="handleGoForward"
     @goToEnd="handleGoToEnd"
+    @addFrameHere="addFrameHere"
+    @addFrameAfter="addFrameAfter"
+    @copyFrame="copyFrame"
+    @pasteFrame="pasteFrame"
+    @clearFrame="clearFrame"
+    @removeFrame="removeFrame"
   />
   <hr />
   <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">

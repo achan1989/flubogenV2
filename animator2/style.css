@@ -11,6 +11,11 @@ button {
   color: #ffffff;
   background-color: #585858;
 }
+button:disabled {
+  color: #bababab2;
+  background-color: #404040b2;
+  pointer-events: none;
+}
 
 header nav {
   background-color: #45649e;

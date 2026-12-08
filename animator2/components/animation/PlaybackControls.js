@@ -207,6 +207,10 @@ export default {
       type: Number,
       required: true,
     },
+    canPaste: {
+      type: Boolean,
+      required: true,
+    },
   },
 
   emits: {
@@ -217,6 +221,12 @@ export default {
     "goBack": null,
     "goForward": null,
     "goToEnd": null,
+    "addFrameHere": null,
+    "addFrameAfter": null,
+    "copyFrame": null,
+    "pasteFrame": null,
+    "clearFrame": null,
+    "removeFrame": null,
   },
 
   components: {
@@ -261,12 +271,16 @@ export default {
       />
     </div>
     <div class="flex-row buttonspaced" v-if="isExpandedControlsShown">
-      <button>Add frame before</button>
-      <button>Add frame after</button>
-      <button>Copy frame</button>
-      <button>Paste frame</button>
-      <button>Clear frame</button>
-      <button>Remove frame</button>
+      <button @click="$emit('addFrameHere')" >Add frame here</button>
+      <button @click="$emit('addFrameAfter')" >Add frame after</button>
+      <button @click="$emit('copyFrame')" >Copy frame</button>
+      <button @click="$emit('pasteFrame')"
+              :disabled="!canPaste" >
+              Paste frame</button>
+      <button @click="$emit('clearFrame')" >Clear frame</button>
+      <button @click="$emit('removeFrame')"
+              :disabled="appState.animations.currentlyEditing.numFrames == 1" >
+              Remove frame</button>
     </div>
   </div>
   `
