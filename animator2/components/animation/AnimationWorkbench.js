@@ -180,7 +180,7 @@ export default {
     @clearFrame="clearFrame"
     @removeFrame="removeFrame"
   />
-  <hr />
+
   <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">
     <AnimationMatrixEditor :matrixDef :matrixIndex :animation="appState.animations.currentlyEditing" :frameNum="currentFrameIdx" />
     <hr />
