@@ -27,10 +27,10 @@ export default {
   },
 
   template: /*html*/ `
-  <span>
+  <div class="flex-row center buttonspaced">
     Current colour: <input type="color" v-model="currentColourHex">
     <button @click="paletteComponent.add(currentColourHex)">Add this to palette</button>
-  </span>
+  </div>
   <ColourPalette ref="palette" @choseColour="(colourHex) => currentColourHex = colourHex" />
   `
 }

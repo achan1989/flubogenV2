@@ -48,7 +48,6 @@ export default {
 
   template: /*html*/ `
   <AnimationSelector />
-  <br/>
   <AnimationWorkbench />
   `
 }

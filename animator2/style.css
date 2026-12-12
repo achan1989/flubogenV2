@@ -44,6 +44,8 @@ header nav button.active {
   border: 0.1em solid #cccccc;
   border-radius: 1em;
   padding: 0.5em;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
 }
 
 .invisible {
@@ -58,6 +60,8 @@ header nav button.active {
   justify-content: center;
   padding-left: 10%;
   padding-right: 10%;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
 }
 
 .palette-entry {
@@ -81,6 +85,9 @@ header nav button.active {
 .flex-row.buttonspaced {
   column-gap: 0.5em;
 }
+.flex-row.center {
+  justify-content: center;
+}
 
 .flex-col {
   display: flex;
@@ -98,14 +105,19 @@ header nav button.active {
 }
 
 .playback-controls {
-  row-gap: 1.25em;
+  row-gap: 0.5em;
   position: sticky;
   top: 0;
+  padding-top: 0.5em;
   padding-bottom: 0.5em;
   background-color: #000000;
   border-bottom: medium solid #cccccc;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
 }
 
 svg.matrix {
   display: block;
+  margin-top: 0.5em;
+  margin-bottom: 0.5em;
 }

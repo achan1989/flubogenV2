@@ -69,13 +69,15 @@ export default {
 
   template: /*html*/ `
   <div>
-    <p>Matrix {{matrixIndex}} "{{matrixDef.name}}" ({{matrixDef.nRows}} rows, {{matrixDef.nCols}} columns)</p>
-    <AnimationMatrixSvg
-      :matrixDef :matrixIndex :animation :frameNum
-      :maxWidthPixels
-      @interactPrimary="handlePrimary"
-      @interactSecondary="handleSecondary"
-    />
+    <div class="flex-col center">
+      <span>Matrix {{matrixIndex}}: {{matrixDef.name}}</span>
+      <AnimationMatrixSvg
+        :matrixDef :matrixIndex :animation :frameNum
+        :maxWidthPixels
+        @interactPrimary="handlePrimary"
+        @interactSecondary="handleSecondary"
+      />
+    </div>
     <ColourPanel ref="colour-panel" />
   </div>
   `
