@@ -6,6 +6,13 @@ import { computed, useTemplateRef } from 'vue';
 import { appState } from '/state/AppState.js';
 
 
+/**
+ * Limits the rendered size of the matrix.
+ * We don't want a 4x4 pixel matrix to be displayed super huge across the whole width of the screen.
+ */
+const MAX_PIXEL_WIDTH_OF_GRID_SQUARE = 40;
+
+
 export default {
   props: {
     matrixDef: {
@@ -21,6 +28,10 @@ export default {
       required: true,
     },
     frameNum: {
+      type: Number,
+      required: true,
+    },
+    maxWidthPixels: {
       type: Number,
       required: true,
     },
@@ -65,6 +76,23 @@ export default {
 
     const checkerboxViewbox = computed(() => {
       return `0 0 ${unitsPerGridSquare} ${unitsPerGridSquare}`;
+    });
+
+    /**
+     * Limits the rendered size of the matrix.
+     * We don't want a 4x4 pixel matrix to be displayed super huge across the whole width of the screen.
+     */
+    const svgNodeWidth = computed(() => {
+      const nCols = props.matrixDef.nCols;
+      // If drawing into all of the available width:
+      const nativePixelWidthOfGridSquare = props.maxWidthPixels / nCols;
+      if (nativePixelWidthOfGridSquare <= MAX_PIXEL_WIDTH_OF_GRID_SQUARE) {
+        return "100%";
+      }
+      else {
+        const constrainedWidthPixels = MAX_PIXEL_WIDTH_OF_GRID_SQUARE * nCols;
+        return `${constrainedWidthPixels}`;
+      }
     });
 
     const frameData = computed(() => {
@@ -153,6 +181,7 @@ export default {
       svgNode,
       svgViewbox,
       checkerboxViewbox,
+      svgNodeWidth,
       frameData,
       ledX,
       ledY,
@@ -164,7 +193,9 @@ export default {
   template: /*html*/ `
   <svg xmlns="http://www.w3.org/2000/svg"
        ref="svg"
+       class="matrix"
        :viewBox="svgViewbox"
+       :width="svgNodeWidth"
        @contextmenu.prevent
        @mousedown="handleMouseEvent"
        @mousemove="handleMouseEvent">

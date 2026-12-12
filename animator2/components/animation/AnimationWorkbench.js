@@ -2,7 +2,7 @@
  * The main animation editing area under the animation selector.
  */
 
-import { ref, computed, onMounted, onBeforeUnmount, watch, watchEffect } from 'vue';
+import { ref, computed, onMounted, onBeforeUnmount, watch, watchEffect, useTemplateRef } from 'vue';
 import { appState } from '/state/AppState.js';
 import AnimationMatrixEditor from "/components/animation/AnimationMatrixEditor.js";
 import PlaybackControls, { PlaybackState } from "/components/animation/PlaybackControls.js";
@@ -29,6 +29,12 @@ export default {
     const framePeriodMs = computed(() => { return 1000 / appState.animations.currentlyEditing.fps; });
 
     const copiedFrame = ref(null);
+
+    const workbenchContainerNode = useTemplateRef("workbench-container");
+    // Starts very large = no initial constraint. Will be updated via onContainerResized() once
+    // the component is mounted.
+    const matrixEditorMaxWidth = ref(100000);
+    const resizeObserver = ref(null);
 
     function stopAnimation() {
       if (animationTimerId.value !== null) {
@@ -105,6 +111,12 @@ export default {
       appState.animations.currentlyEditing.removeFrameAt(removeIdx);
     }
 
+    function onContainerResized(entries) {
+      console.assert(entries[0].contentBoxSize.length === 1);
+      const containerWidth = entries[0].contentBoxSize[0].inlineSize;
+      matrixEditorMaxWidth.value = containerWidth;
+    }
+
     // When the user changes animations, stop playing and switch to the first frame.
     watchEffect(() => {
       if ((thisCurrentlyEditing.value === null) || (thisCurrentlyEditing.value != appState.animations.currentlyEditing)) {
@@ -127,6 +139,9 @@ export default {
     onMounted(() => {
       shortcuts.addHandler("nextFrame", handleGoForward);
       shortcuts.addHandler("prevFrame", handleGoBack);
+
+      resizeObserver.value = new ResizeObserver(onContainerResized);
+      resizeObserver.value.observe(workbenchContainerNode.value);
     });
 
     // Stop any in-progress animation (cleaning up the animation timer) when the component is destroyed.
@@ -134,6 +149,8 @@ export default {
       stopAnimation();
       shortcuts.removeHandler("nextFrame", handleGoForward);
       shortcuts.removeHandler("prevFrame", handleGoBack);
+
+      resizeObserver.disconnect();
     });
 
     return {
@@ -145,6 +162,9 @@ export default {
       animationTimerId,
       framePeriodMs,
       copiedFrame,
+      workbenchContainerNode,
+      matrixEditorMaxWidth,
+      resizeObserver,
       handlePlayButton,
       handleStopButton,
       handleGoToStart,
@@ -161,29 +181,35 @@ export default {
   },
 
   template: /*html*/ `
-  <PlaybackControls
-    :animation="appState.animations.currentlyEditing"
-    v-model:display-frame-idx="displayFrameIdx"
-    :playbackState
-    :framePeriodMs
-    :canPaste="copiedFrame !== null"
-    @play="handlePlayButton"
-    @stop="handleStopButton"
-    @goToStart="handleGoToStart"
-    @goBack="handleGoBack"
-    @goForward="handleGoForward"
-    @goToEnd="handleGoToEnd"
-    @addFrameHere="addFrameHere"
-    @addFrameAfter="addFrameAfter"
-    @copyFrame="copyFrame"
-    @pasteFrame="pasteFrame"
-    @clearFrame="clearFrame"
-    @removeFrame="removeFrame"
-  />
+  <div ref="workbench-container">
+    <PlaybackControls
+      :animation="appState.animations.currentlyEditing"
+      v-model:display-frame-idx="displayFrameIdx"
+      :playbackState
+      :framePeriodMs
+      :canPaste="copiedFrame !== null"
+      @play="handlePlayButton"
+      @stop="handleStopButton"
+      @goToStart="handleGoToStart"
+      @goBack="handleGoBack"
+      @goForward="handleGoForward"
+      @goToEnd="handleGoToEnd"
+      @addFrameHere="addFrameHere"
+      @addFrameAfter="addFrameAfter"
+      @copyFrame="copyFrame"
+      @pasteFrame="pasteFrame"
+      @clearFrame="clearFrame"
+      @removeFrame="removeFrame"
+    />
 
-  <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">
-    <AnimationMatrixEditor :matrixDef :matrixIndex :animation="appState.animations.currentlyEditing" :frameNum="currentFrameIdx" />
-    <hr />
-  </template>
+    <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">
+      <AnimationMatrixEditor
+        :matrixDef :matrixIndex
+        :animation="appState.animations.currentlyEditing" :frameNum="currentFrameIdx"
+        :maxWidthPixels="matrixEditorMaxWidth"
+      />
+      <hr />
+    </template>
+  </div>
   `
 }

@@ -25,6 +25,10 @@ export default {
       type: Number,
       required: true,
     },
+    maxWidthPixels: {
+      type: Number,
+      required: true,
+    },
   },
 
   components: {
@@ -64,12 +68,15 @@ export default {
   },
 
   template: /*html*/ `
-  <p>Matrix {{matrixIndex}} "{{matrixDef.name}}" ({{matrixDef.nRows}} rows, {{matrixDef.nCols}} columns)</p>
-  <AnimationMatrixSvg
-    :matrixDef :matrixIndex :animation :frameNum
-    @interactPrimary="handlePrimary"
-    @interactSecondary="handleSecondary"
-  />
-  <ColourPanel ref="colour-panel" />
+  <div>
+    <p>Matrix {{matrixIndex}} "{{matrixDef.name}}" ({{matrixDef.nRows}} rows, {{matrixDef.nCols}} columns)</p>
+    <AnimationMatrixSvg
+      :matrixDef :matrixIndex :animation :frameNum
+      :maxWidthPixels
+      @interactPrimary="handlePrimary"
+      @interactSecondary="handleSecondary"
+    />
+    <ColourPanel ref="colour-panel" />
+  </div>
   `
 }
