@@ -74,9 +74,12 @@ export default {
 
     /**
      * Close the modal dialog with an associated result.
-     * @param {String} result An arbitrary string.
+     * @param {String} result An arbitrary string (optional).
      */
     function confirm(result) {
+      if (result === undefined) {
+        result = "";
+      }
       const dialogNode = document.querySelector(`#${dialogNodeId}`);
       dialogNode.close(result);
     }

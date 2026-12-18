@@ -121,3 +121,7 @@ svg.matrix {
   margin-top: 0.5em;
   margin-bottom: 0.5em;
 }
+
+input:invalid {
+  background-color: #e13232;
+}

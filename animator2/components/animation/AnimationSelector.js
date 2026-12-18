@@ -2,9 +2,161 @@
  * The foldable animation selector at the top of the Animations tab.
  */
 
-import { ref, computed } from 'vue';
+import { ref, computed, useTemplateRef, toValue } from 'vue';
 import { appState } from '/state/AppState.js';
 import { AnimationKind } from "/state/AnimationCollection.js";
+import ModalDialog from "/components/ModalDialog.js";
+import { Animation, MatrixUse, AnimationMatrixSetting } from "/state/Animation.js";
+
+
+const AnimationSettings = {
+  props: {
+    kind: {
+      type: Number,
+      required: true,
+    },
+    index: {
+      type: [Number, null],
+      default: null,
+    },
+    matrixDefs: {
+      type: Object, // [MatrixDefinition]
+      required: true,
+    },
+    animation: {
+      type: Object, // Animation
+      required: true,
+    },
+  },
+
+  components: {
+    ModalDialog,
+  },
+
+  setup(props, context) {
+    const dialogComponent = useTemplateRef("dialog");
+
+    const animation_name = computed(() => {
+      switch (props.kind) {
+        case AnimationKind.STARTUP:
+          return "the startup animation";
+        case AnimationKind.IDLE:
+          return "the idle animation";
+        case AnimationKind.RANDOM:
+          return "random animation " + props.index;
+        case AnimationKind.COMMAND:
+          return "command animation " + props.index;
+        default:
+          throw new Error(`Invalid kind ${props.kind}`);
+      }
+    });
+
+    function show() {
+      editFps.value = props.animation.fps;
+      populateMatricesSettings();
+      dialogComponent.value.show();
+    }
+
+    // Animation fps.
+    // For each matrix definition:
+    //   Matrix name
+    //   Animation's "matrix use" for that matrix (by index)
+    //   The colour, if matrix use == FIXED_COLOUR
+
+    const maxFps = Animation.MAX_FPS;
+    const editFps = ref(1);
+    const matricesSettings = ref([]);
+
+    function populateMatricesSettings() {
+      const items = [];
+      for (const [matrixIdx, matrixDef] of props.matrixDefs.entries()) {
+        items.push({
+          matrixName: toValue(matrixDef.name),
+          matrixUse: ref(toValue(props.animation.settingsForMatrix(matrixIdx).matrixUse)),
+          fixedColour: ref(toValue(props.animation.settingsForMatrix(matrixIdx).fixedColour)),
+        });
+      }
+      matricesSettings.value = items;
+    }
+
+    function onDialogConfirm() {
+      if (editFps.value !== props.animation.fps) {
+        try {
+          Animation.validateFps(editFps.value);
+          props.animation.fps = editFps.value;
+        } catch (err) {
+          console.error("Invalid FPS:", err);
+          return;
+        }
+      }
+
+      for (let matrixIdx = 0; matrixIdx < props.matrixDefs.length; matrixIdx++) {
+        const liveSettings = props.animation.settingsForMatrix(matrixIdx);
+        const dialogSettings = matricesSettings.value[matrixIdx];
+        const matrixDef = props.matrixDefs[matrixIdx];
+
+        let validatedDialogSettings;
+        try {
+          validatedDialogSettings = new AnimationMatrixSetting(
+            dialogSettings["matrixUse"], dialogSettings["fixedColour"]
+          );
+        } catch (err) {
+          console.error(`Invalid settings for ${matrixDef.name}:`, err);
+          return;
+        }
+        liveSettings.setFrom(validatedDialogSettings);
+      }
+    }
+
+    function prettyEnumString(estring) {
+      const lower = estring.toLowerCase().replaceAll("_", " ");
+      const startCapital = estring.at(0).toUpperCase();
+      const rest = lower.substring(1);
+      return startCapital + rest;
+    }
+
+    return {
+      MatrixUse,
+      dialogComponent,
+      animation_name,
+      show,
+      maxFps,
+      editFps,
+      matricesSettings,
+      onDialogConfirm,
+      prettyEnumString,
+    };
+  },
+
+  template: /* html */ `
+  <ModalDialog
+    ref="dialog"
+    @confirmed="onDialogConfirm"
+  >
+    <h4>Settings for {{animation_name}}</h4>
+    <div>FPS: <input type="number" v-model="editFps" min="1" :max="maxFps" required /></div>
+    <br>
+    <div class="flex-col">
+      <div class="flex-row buttonspaced" v-for="item of matricesSettings">
+        <label>{{item.matrixName}}:</label>
+        <select v-model="item.matrixUse">
+          <option
+            v-for="(enum_string, enum_int) of MatrixUse.variants()"
+            :value="enum_int"
+          >{{prettyEnumString(enum_string)}}</option>
+        </select>
+        <input type="color" v-model="item.fixedColour" v-show="item.matrixUse == MatrixUse.FIXED_COLOUR" />
+      </div>
+    </div>
+    <br>
+    <div class="flex-row buttonspaced">
+      <button @click="dialogComponent.confirm()">Ok</button>
+      <button @click="dialogComponent.cancel()">Cancel</button>
+    </div>
+  </ModalDialog>
+  `
+}
+
 
 const ListItem = {
   props: {
@@ -22,7 +174,15 @@ const ListItem = {
     },
   },
 
+  components: {
+    AnimationSettings,
+  },
+
   setup(props, context) {
+    const matrixDefs = computed(() => { return appState.protogenDef.matrices; });
+    const animation = computed(() => { return appState.animations.get(props.kind, props.index); });
+    const settingsComponent = useTemplateRef("settings");
+
     const isEditing = computed(() => {
       const [kind, index] = appState.animations.currentlyEditingSlot;
       const isEditingThis = (kind === props.kind) && (index === props.index);
@@ -32,7 +192,7 @@ const ListItem = {
     const buttonSpecs = computed(() => {
       const buttons = [
         ["Edit", () => appState.animations.setCurrentlyEditingSlot(props.kind, props.index)],
-        ["⚙️", () => console.error("Unimplemented: animation settings")],
+        ["⚙️", () => settingsComponent.value.show()],
       ];
 
       if (props.kind === AnimationKind.COMMAND) {
@@ -63,6 +223,9 @@ const ListItem = {
 
     return {
       appState,
+      matrixDefs,
+      animation,
+      settingsComponent,
       AnimationKind,
       isEditing,
       buttonSpecs,
@@ -76,6 +239,12 @@ const ListItem = {
     <span>
       <button v-for="[text, clickHandler] in buttonSpecs" @click="clickHandler">{{text}}</button>
     </span>
+    <AnimationSettings
+      ref="settings"
+      :kind :index
+      :matrixDefs
+      :animation
+    />
   </li>
   `
 }

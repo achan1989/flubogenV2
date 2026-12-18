@@ -1,4 +1,5 @@
 import { appState } from "/state/AppState.js";
+import { Enum } from "/scripts/Enum.js";
 
 
 /**
@@ -9,6 +10,14 @@ export class Animation {
    * 36000 is enough for 10 minutes at 60 fps.
    */
   static get MAX_NUM_FRAMES() { return 36000; }
+
+  static get MAX_FPS() { return 200; }
+
+  static validateFps(value) {
+    if (!Number.isSafeInteger(value)) { throw new Error("Not an integer"); }
+    if (value < 1) { throw new Error("Must be at least 1"); }
+    if (value > Animation.MAX_FPS) { throw new Error(`Maximum ${Animation.MAX_FPS}`); }
+  }
 
   get numFrames() { return this._numFrames; }
   setNumFrames(n) {
@@ -21,17 +30,38 @@ export class Animation {
   _numFrames;
 
   /**
+   * Get the FrameList for a particular matrix.
+   * @param {Number} index Matrix index
+   * @returns {FrameList}
+   */
+  framesForMatrix(index) {
+    return this._matricesFrames[index];
+  }
+  /**
    * For each matrix, a list of frames.
    * Access as `_matricesFrames[matrix_num]`
    * @type {FrameList[]}
    */
   _matricesFrames;
 
+  /**
+   * Get the settings for a particular matrix.
+   * @param {Number} index Matrix index
+   * @returns {AnimationMatrixSetting}
+   */
+  settingsForMatrix(index) {
+    return this._matricesSettings[index];
+  }
+  /**
+   * For each matrix, its settings.
+   * Access as `_matricesSettings[matrix_num]`
+   * @type {AnimationMatrixSetting[]}
+   */
+  _matricesSettings;
+
   get fps() { return this._fps; }
   set fps(n) {
-    if (!Number.isSafeInteger(n)) { throw new Error("Not an integer"); }
-    if (n < 1) { throw new Error("Must be at least 1"); }
-    if (n > 200) { console.warn("Limiting fps to 200"); n = 200; }
+    Animation.validateFps(n);
     this._fps = n;
   }
   _fps;
@@ -48,16 +78,12 @@ export class Animation {
       this._matricesFrames.push(new FrameList(matrixDef));
     }
 
-    this._fps = 1;
-  }
+    this._matricesSettings = [];
+    for (const matrixDef of protogenDef.matrices) {
+      this._matricesSettings.push(new AnimationMatrixSetting());
+    }
 
-  /**
-   * Get the FrameList for a particular matrix.
-   * @param {Number} index Matrix index
-   * @returns {FrameList}
-   */
-  framesForMatrix(index) {
-    return this._matricesFrames[index];
+    this._fps = 1;
   }
 
   /**
@@ -330,6 +356,18 @@ export class Frame {
   }
 
   /**
+   * Fill the frame with a single colour.
+   * @param {Rgb} rgb
+   */
+  fill(rgb) {
+    for (const rowLeds of this.leds) {
+      for (const led of rowLeds) {
+        led.setFrom(rgb);
+      }
+    }
+  }
+
+  /**
    * Make a deep clone of this frame.
    * @returns {Frame}
    */
@@ -450,3 +488,30 @@ export class Rgb {
     return new Rgb(r, g, b);
   }
 }
+
+/** The settings for a matrix in a specific animation. */
+export class AnimationMatrixSetting {
+  /** @type {MatrixUse} */
+  matrixUse;
+  /** @type {string} */
+  fixedColour;
+
+  constructor(matrixUse = MatrixUse.ANIMATED, fixedColour = "#00ad00") {
+    this.matrixUse = MatrixUse.parse(matrixUse);
+    Rgb.fromHexString(fixedColour);
+    this.fixedColour = fixedColour;
+  }
+
+  setFrom(other) {
+    this.matrixUse = other.matrixUse;
+    this.fixedColour = other.fixedColour;
+  }
+}
+
+/**
+ * Specifies how a matrix will be used in an animation.
+ * ANIMATED = can be animated.
+ * FIXED_COLOUR = all LEDs fixed at a solid colour.
+ * OFF = all LEDs off.
+ */
+export const MatrixUse = Enum("ANIMATED", "FIXED_COLOUR", "OFF");

@@ -2,8 +2,9 @@
  * The interactive SVG for the animation editor.
  */
 
-import { computed, useTemplateRef } from 'vue';
+import { computed, useTemplateRef, readonly } from 'vue';
 import { appState } from '/state/AppState.js';
+import { MatrixUse, Frame, Rgb } from "/state/Animation.js";
 
 
 /**
@@ -96,7 +97,23 @@ export default {
     });
 
     const frameData = computed(() => {
-      return props.animation.framesForMatrix(props.matrixIndex).frame(props.frameNum).leds;
+      const settings = props.animation.settingsForMatrix(props.matrixIndex);
+      switch (settings.matrixUse) {
+        case MatrixUse.ANIMATED:
+          return props.animation.framesForMatrix(props.matrixIndex).frame(props.frameNum).leds;
+
+        case MatrixUse.FIXED_COLOUR: {
+          const colour = Rgb.fromHexString(settings.fixedColour);
+          const frame = new Frame(props.matrixDef);
+          frame.fill(colour);
+          return readonly(frame.leds);
+        }
+
+        case MatrixUse.OFF:
+          throw new Error("Should not be showing an editor");
+        default:
+          throw new Error(`Unexpected MatrixUse: '${settings.matrixUse}'`);
+      }
     });
 
     /**
