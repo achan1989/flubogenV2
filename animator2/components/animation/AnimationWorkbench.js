@@ -7,6 +7,7 @@ import { appState } from '/state/AppState.js';
 import AnimationMatrixEditor from "/components/animation/AnimationMatrixEditor.js";
 import PlaybackControls, { PlaybackState } from "/components/animation/PlaybackControls.js";
 import { useShortcuts } from "/state/Shortcuts.js";
+import { MatrixUse } from "/state/Animation.js";
 
 
 export default {
@@ -117,6 +118,19 @@ export default {
       matrixEditorMaxWidth.value = containerWidth;
     }
 
+    function matrixNeedsEditor(matrixIndex) {
+      const settings = appState.animations.currentlyEditing.settingsForMatrix(matrixIndex);
+      switch (settings.matrixUse) {
+        case MatrixUse.ANIMATED:
+        case MatrixUse.CONSTANT_COLOUR:
+          return true;
+        case MatrixUse.OFF:
+          return false;
+        default:
+          throw new Error(`Unexpected MatrixUse: '${settings.matrixUse}'`);
+      }
+    }
+
     // When the user changes animations, stop playing and switch to the first frame.
     watchEffect(() => {
       if ((thisCurrentlyEditing.value === null) || (thisCurrentlyEditing.value != appState.animations.currentlyEditing)) {
@@ -177,6 +191,7 @@ export default {
       pasteFrame,
       clearFrame,
       removeFrame,
+      matrixNeedsEditor,
     };
   },
 
@@ -203,12 +218,14 @@ export default {
     />
 
     <template v-for="(matrixDef, matrixIndex) in appState.protogenDef.matrices">
-      <AnimationMatrixEditor
-        :matrixDef :matrixIndex
-        :animation="appState.animations.currentlyEditing" :frameNum="currentFrameIdx"
-        :maxWidthPixels="matrixEditorMaxWidth"
-      />
-      <hr />
+      <template v-if="matrixNeedsEditor(matrixIndex)">
+        <AnimationMatrixEditor
+          :matrixDef :matrixIndex
+          :animation="appState.animations.currentlyEditing" :frameNum="currentFrameIdx"
+          :maxWidthPixels="matrixEditorMaxWidth"
+        />
+        <hr />
+      </template>
     </template>
   </div>
   `
