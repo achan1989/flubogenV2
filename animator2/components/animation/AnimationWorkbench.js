@@ -150,7 +150,7 @@ export default {
       shortcuts.removeHandler("nextFrame", handleGoForward);
       shortcuts.removeHandler("prevFrame", handleGoBack);
 
-      resizeObserver.disconnect();
+      resizeObserver.value.disconnect();
     });
 
     return {
