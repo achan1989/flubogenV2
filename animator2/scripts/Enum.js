@@ -25,5 +25,7 @@ export function Enum(...enumerators) {
     throw new Error("Not an enum value: " + input);
   }});
 
+  Object.defineProperty(type, "variants", {value: () => enumerators});
+
   return Object.freeze(type);
 }

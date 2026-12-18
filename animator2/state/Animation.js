@@ -10,6 +10,14 @@ export class Animation {
    */
   static get MAX_NUM_FRAMES() { return 36000; }
 
+  static get MAX_FPS() { return 200; }
+
+  static validateFps(value) {
+    if (!Number.isSafeInteger(value)) { throw new Error("Not an integer"); }
+    if (value < 1) { throw new Error("Must be at least 1"); }
+    if (value > Animation.MAX_FPS) { throw new Error(`Maximum ${Animation.MAX_FPS}`); }
+  }
+
   get numFrames() { return this._numFrames; }
   setNumFrames(n) {
     if (!Number.isSafeInteger(n)) { throw new Error("Not an integer"); }
@@ -29,9 +37,7 @@ export class Animation {
 
   get fps() { return this._fps; }
   set fps(n) {
-    if (!Number.isSafeInteger(n)) { throw new Error("Not an integer"); }
-    if (n < 1) { throw new Error("Must be at least 1"); }
-    if (n > 200) { console.warn("Limiting fps to 200"); n = 200; }
+    Animation.validateFps(n);
     this._fps = n;
   }
   _fps;
