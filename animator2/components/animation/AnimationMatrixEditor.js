@@ -2,9 +2,10 @@
  * The animation editor for one matrix.
  */
 
-import { useTemplateRef } from 'vue';
+import { useTemplateRef, computed } from 'vue';
 import AnimationMatrixSvg from "/components/animation/AnimationMatrixSvg.js";
 import ColourPanel from "/components/ColourPanel.js";
+import { MatrixUse } from "/state/Animation.js";
 
 
 export default {
@@ -39,12 +40,27 @@ export default {
   setup(props, context) {
     const colourPanelComponent = useTemplateRef("colour-panel");
 
+    const isReadOnly = computed(() => {
+      const settings = props.animation.settingsForMatrix(props.matrixIndex);
+      switch (settings.matrixUse) {
+        case MatrixUse.ANIMATED:
+          return false;
+        case MatrixUse.CONSTANT_COLOUR:
+          return true;
+        case MatrixUse.OFF:
+          throw new Error("Should not be showing an editor");
+        default:
+          throw new Error(`Unexpected MatrixUse: '${settings.matrixUse}'`);
+      }
+    });
+
     /**
      * Handle primary interaction with the SVG.
      * @param {Rgb} led
      * @param {Object} modifiers Contains bools for "alt", "ctrl", "meta", "shift".
      */
     function handlePrimary(led, modifiers) {
+      if (isReadOnly.value) { return; }
       const newColor = colourPanelComponent.value.currentColourRgb;
       led.setFrom(newColor);
     }
@@ -55,6 +71,7 @@ export default {
      * @param {Object} modifiers Contains bools for "alt", "ctrl", "meta", "shift".
      */
     function handleSecondary(led, modifiers) {
+      if (isReadOnly.value) { return; }
       led.r = 0;
       led.g = 0;
       led.b = 0;
@@ -62,6 +79,7 @@ export default {
 
     return {
       colourPanelComponent,
+      isReadOnly,
       handlePrimary,
       handleSecondary
     };
@@ -78,7 +96,7 @@ export default {
         @interactSecondary="handleSecondary"
       />
     </div>
-    <ColourPanel ref="colour-panel" />
+    <ColourPanel v-if="!isReadOnly" ref="colour-panel"  />
   </div>
   `
 }

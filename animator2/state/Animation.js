@@ -356,6 +356,18 @@ export class Frame {
   }
 
   /**
+   * Fill the frame with a single colour.
+   * @param {Rgb} rgb
+   */
+  fill(rgb) {
+    for (const rowLeds of this.leds) {
+      for (const led of rowLeds) {
+        led.setFrom(rgb);
+      }
+    }
+  }
+
+  /**
    * Make a deep clone of this frame.
    * @returns {Frame}
    */
