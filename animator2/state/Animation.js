@@ -1,4 +1,5 @@
 import { appState } from "/state/AppState.js";
+import { Enum } from "/scripts/Enum.js";
 
 
 /**
@@ -29,11 +30,34 @@ export class Animation {
   _numFrames;
 
   /**
+   * Get the FrameList for a particular matrix.
+   * @param {Number} index Matrix index
+   * @returns {FrameList}
+   */
+  framesForMatrix(index) {
+    return this._matricesFrames[index];
+  }
+  /**
    * For each matrix, a list of frames.
    * Access as `_matricesFrames[matrix_num]`
    * @type {FrameList[]}
    */
   _matricesFrames;
+
+  /**
+   * Get the settings for a particular matrix.
+   * @param {Number} index Matrix index
+   * @returns {AnimationMatrixSetting}
+   */
+  settingsForMatrix(index) {
+    return this._matricesSettings[index];
+  }
+  /**
+   * For each matrix, its settings.
+   * Access as `_matricesSettings[matrix_num]`
+   * @type {AnimationMatrixSetting[]}
+   */
+  _matricesSettings;
 
   get fps() { return this._fps; }
   set fps(n) {
@@ -54,16 +78,12 @@ export class Animation {
       this._matricesFrames.push(new FrameList(matrixDef));
     }
 
-    this._fps = 1;
-  }
+    this._matricesSettings = [];
+    for (const matrixDef of protogenDef.matrices) {
+      this._matricesSettings.push(new AnimationMatrixSetting());
+    }
 
-  /**
-   * Get the FrameList for a particular matrix.
-   * @param {Number} index Matrix index
-   * @returns {FrameList}
-   */
-  framesForMatrix(index) {
-    return this._matricesFrames[index];
+    this._fps = 1;
   }
 
   /**
@@ -456,3 +476,30 @@ export class Rgb {
     return new Rgb(r, g, b);
   }
 }
+
+/** The settings for a matrix in a specific animation. */
+export class AnimationMatrixSetting {
+  /** @type {MatrixUse} */
+  matrixUse;
+  /** @type {string} */
+  constantColour;
+
+  constructor(matrixUse = MatrixUse.ANIMATED, constantColour = "#00ad00") {
+    this.matrixUse = MatrixUse.parse(matrixUse);
+    Rgb.fromHexString(constantColour);
+    this.constantColour = constantColour;
+  }
+
+  setFrom(other) {
+    this.matrixUse = other.matrixUse;
+    this.constantColour = other.constantColour;
+  }
+}
+
+/**
+ * Specifies how a matrix will be used in an animation.
+ * ANIMATED = can be animated.
+ * CONSTANT_COLOUR = all LEDs fixed at a solid colour.
+ * OFF = all LEDs off.
+ */
+export const MatrixUse = Enum("ANIMATED", "CONSTANT_COLOUR", "OFF");
