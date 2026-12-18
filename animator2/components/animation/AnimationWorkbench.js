@@ -122,7 +122,7 @@ export default {
       const settings = appState.animations.currentlyEditing.settingsForMatrix(matrixIndex);
       switch (settings.matrixUse) {
         case MatrixUse.ANIMATED:
-        case MatrixUse.CONSTANT_COLOUR:
+        case MatrixUse.FIXED_COLOUR:
           return true;
         case MatrixUse.OFF:
           return false;

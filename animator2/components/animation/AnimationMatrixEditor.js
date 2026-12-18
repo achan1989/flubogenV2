@@ -45,7 +45,7 @@ export default {
       switch (settings.matrixUse) {
         case MatrixUse.ANIMATED:
           return false;
-        case MatrixUse.CONSTANT_COLOUR:
+        case MatrixUse.FIXED_COLOUR:
           return true;
         case MatrixUse.OFF:
           throw new Error("Should not be showing an editor");

@@ -61,7 +61,7 @@ const AnimationSettings = {
     // For each matrix definition:
     //   Matrix name
     //   Animation's "matrix use" for that matrix (by index)
-    //   The colour, if matrix use == constant_colour
+    //   The colour, if matrix use == FIXED_COLOUR
 
     const maxFps = Animation.MAX_FPS;
     const editFps = ref(1);
@@ -73,7 +73,7 @@ const AnimationSettings = {
         items.push({
           matrixName: toValue(matrixDef.name),
           matrixUse: ref(toValue(props.animation.settingsForMatrix(matrixIdx).matrixUse)),
-          constantColour: ref(toValue(props.animation.settingsForMatrix(matrixIdx).constantColour)),
+          fixedColour: ref(toValue(props.animation.settingsForMatrix(matrixIdx).fixedColour)),
         });
       }
       matricesSettings.value = items;
@@ -98,7 +98,7 @@ const AnimationSettings = {
         let validatedDialogSettings;
         try {
           validatedDialogSettings = new AnimationMatrixSetting(
-            dialogSettings["matrixUse"], dialogSettings["constantColour"]
+            dialogSettings["matrixUse"], dialogSettings["fixedColour"]
           );
         } catch (err) {
           console.error(`Invalid settings for ${matrixDef.name}:`, err);
@@ -145,7 +145,7 @@ const AnimationSettings = {
             :value="enum_int"
           >{{prettyEnumString(enum_string)}}</option>
         </select>
-        <input type="color" v-model="item.constantColour" v-show="item.matrixUse == MatrixUse.CONSTANT_COLOUR" />
+        <input type="color" v-model="item.fixedColour" v-show="item.matrixUse == MatrixUse.FIXED_COLOUR" />
       </div>
     </div>
     <br>

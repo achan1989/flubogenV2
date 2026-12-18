@@ -102,8 +102,8 @@ export default {
         case MatrixUse.ANIMATED:
           return props.animation.framesForMatrix(props.matrixIndex).frame(props.frameNum).leds;
 
-        case MatrixUse.CONSTANT_COLOUR: {
-          const colour = Rgb.fromHexString(settings.constantColour);
+        case MatrixUse.FIXED_COLOUR: {
+          const colour = Rgb.fromHexString(settings.fixedColour);
           const frame = new Frame(props.matrixDef);
           frame.fill(colour);
           return readonly(frame.leds);

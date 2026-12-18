@@ -494,24 +494,24 @@ export class AnimationMatrixSetting {
   /** @type {MatrixUse} */
   matrixUse;
   /** @type {string} */
-  constantColour;
+  fixedColour;
 
-  constructor(matrixUse = MatrixUse.ANIMATED, constantColour = "#00ad00") {
+  constructor(matrixUse = MatrixUse.ANIMATED, fixedColour = "#00ad00") {
     this.matrixUse = MatrixUse.parse(matrixUse);
-    Rgb.fromHexString(constantColour);
-    this.constantColour = constantColour;
+    Rgb.fromHexString(fixedColour);
+    this.fixedColour = fixedColour;
   }
 
   setFrom(other) {
     this.matrixUse = other.matrixUse;
-    this.constantColour = other.constantColour;
+    this.fixedColour = other.fixedColour;
   }
 }
 
 /**
  * Specifies how a matrix will be used in an animation.
  * ANIMATED = can be animated.
- * CONSTANT_COLOUR = all LEDs fixed at a solid colour.
+ * FIXED_COLOUR = all LEDs fixed at a solid colour.
  * OFF = all LEDs off.
  */
-export const MatrixUse = Enum("ANIMATED", "CONSTANT_COLOUR", "OFF");
+export const MatrixUse = Enum("ANIMATED", "FIXED_COLOUR", "OFF");
