@@ -1,4 +1,4 @@
-import { MatrixDefinition } from "/state/MatrixDefinition.js"
+import { MatrixDefinition } from "/state/matrix/MatrixDefinition.js"
 import * as DefaultMatrices from "/scripts/default_matrices.js";
 
 
