@@ -23,10 +23,10 @@ export class ProtogenDefinition {
    */
   static defaultProtogen() {
     const proot = new ProtogenDefinition();
-    proot.matrices.push(DefaultMatrices.defaultFace());
-    proot.matrices.push(DefaultMatrices.defaultCheeks());
-    proot.matrices.push(DefaultMatrices.defaultShoulders());
-    proot.matrices.push(DefaultMatrices.defaultLegs());
+    proot.matrices.push(DefaultMatrices.faceGeometry());
+    proot.matrices.push(DefaultMatrices.cheeksGeometry());
+    proot.matrices.push(DefaultMatrices.shouldersGeometry());
+    proot.matrices.push(DefaultMatrices.legsGeometry());
     return proot;
   }
 }

@@ -5,7 +5,7 @@
 import { MatrixGeometry } from "/state/matrix/Geometry.js"
 
 
-export function defaultFace() {
+export function faceGeometry() {
   const O = true;
   const ˑ = false;
   const leds = [
@@ -23,7 +23,7 @@ export function defaultFace() {
   return MatrixGeometry.newFromNative2dArray(leds, "face");
 }
 
-function smallLogoLeds() {
+function smallLogoGeometry() {
   const O = true;
   const ˑ = false;
   const leds = [
@@ -35,18 +35,22 @@ function smallLogoLeds() {
     [ˑ,O,ˑ,ˑ,ˑ,O,ˑ],
     [ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ],
   ];
-  return leds;
+  return MatrixGeometry.newFromNative2dArray(leds, "small logo");
 }
 
-export function defaultCheeks() {
-  return MatrixGeometry.newFromNative2dArray(smallLogoLeds(), "cheeks");
+export function cheeksGeometry() {
+  const geo = smallLogoGeometry();
+  geo.name = "cheeks";
+  return geo;
 }
 
-export function defaultShoulders() {
-  return MatrixGeometry.newFromNative2dArray(smallLogoLeds(), "shoulders");
+export function shouldersGeometry() {
+  const geo = smallLogoGeometry();
+  geo.name = "shoulders";
+  return geo;
 }
 
-export function defaultLegs() {
+export function legsGeometry() {
   const O = true;
   const ˑ = false;
   const leds = [
