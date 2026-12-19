@@ -20,7 +20,7 @@ const AnimationSettings = {
       default: null,
     },
     matrixDefs: {
-      type: Object, // [MatrixDefinition]
+      type: Object, // [MatrixGeometry]
       required: true,
     },
     animation: {

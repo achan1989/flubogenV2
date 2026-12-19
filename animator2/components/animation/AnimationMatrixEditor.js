@@ -11,7 +11,7 @@ import { MatrixUse } from "/state/Animation.js";
 export default {
   props: {
     matrixDef: {
-      type: Object, /* MatrixDefinition */
+      type: Object, /* MatrixGeometry */
       required: true,
     },
     matrixIndex: {

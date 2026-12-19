@@ -203,11 +203,11 @@ export class FrameList {
 
   /**
    * Create a list comprising a single empty frame.
-   * @param {MatrixDefinition} matrixDef
+   * @param {MatrixGeometry} matrixGeometry
    */
-  constructor(matrixDef) {
+  constructor(matrixGeometry) {
     this._frames = [];
-    this._frames.push(new Frame(matrixDef));
+    this._frames.push(new Frame(matrixGeometry));
   }
 
   /**
@@ -222,24 +222,24 @@ export class FrameList {
   /**
    * Insert a blank frame at `index`, pushing the existing frame one later.
    * @param {Number} index
-   * @param {MatrixDefinition} matrixDef
+   * @param {MatrixGeometry} matrixGeometry
    */
-  addFrameAt(index, matrixDef) {
+  addFrameAt(index, matrixGeometry) {
     if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
     if (this._frames.at(index) === undefined) { throw new Error("Bad index"); }
-    this._frames.splice(index, 0, new Frame(matrixDef));
+    this._frames.splice(index, 0, new Frame(matrixGeometry));
   }
 
   /**
    * Insert a blank frame after `index`.
    * @param {Number} index
-   * @param {MatrixDefinition} matrixDef
+   * @param {MatrixGeometry} matrixGeometry
    */
-  addFrameAfter(index, matrixDef) {
+  addFrameAfter(index, matrixGeometry) {
     if (!Number.isSafeInteger(index) || index < 0) { throw new Error("Bad index"); }
     if (this._frames.at(index) === undefined) { throw new Error("Bad index"); }
     const insertAt = index + 1;
-    this._frames.splice(insertAt, 0, new Frame(matrixDef));
+    this._frames.splice(insertAt, 0, new Frame(matrixGeometry));
   }
 
   /**
@@ -296,16 +296,16 @@ export class FrameList {
   /**
    * Ensure there are that many frames in the FrameList.
    * @param {Number} n
-   * @param {MatrixDefinition} matrixDef
+   * @param {MatrixGeometry} matrixGeometry
    */
-  _ensureFrameStorage(n, matrixDef) {
+  _ensureFrameStorage(n, matrixGeometry) {
     const startingLength = this._frames.length;
     if (startingLength === n) { return; }
 
     if (startingLength < n) {
       const deficit = n - startingLength;
       for (let i = 0; i < deficit; i++) {
-        this._frames.push(new Frame(matrixDef));
+        this._frames.push(new Frame(matrixGeometry));
       }
     }
 
@@ -330,14 +330,14 @@ export class Frame {
   /**
    * Create a new empty Frame.
    * It matches the shape of the matrix, and all LEDs are black.
-   * @param {MatrixDefinition} matrixDef
+   * @param {MatrixGeometry} matrixGeometry
    */
-  constructor(matrixDef) {
+  constructor(matrixGeometry) {
     // Trust that the matrix def is valid.
     this.leds = [];
-    for (let rowNum = 0; rowNum < matrixDef.nRows; rowNum++) {
-      const rowLeds = new Array(matrixDef.nCols);
-      for (let colNum = 0; colNum < matrixDef.nCols; colNum++) {
+    for (let rowNum = 0; rowNum < matrixGeometry.nRows; rowNum++) {
+      const rowLeds = new Array(matrixGeometry.nCols);
+      for (let colNum = 0; colNum < matrixGeometry.nCols; colNum++) {
         rowLeds[colNum] = new Rgb(0, 0, 0);
       }
       this.leds.push(rowLeds);

@@ -1,4 +1,4 @@
-import { MatrixDefinition } from "/state/matrix/MatrixDefinition.js"
+import { MatrixGeometry } from "/state/matrix/Geometry.js"
 import * as DefaultMatrices from "/scripts/default_matrices.js";
 
 
@@ -8,7 +8,7 @@ import * as DefaultMatrices from "/scripts/default_matrices.js";
 export class ProtogenDefinition {
   /**
    * The Protogen's LED matrices.
-   * @type {MatrixDefinition[]}
+   * @type {MatrixGeometry[]}
    */
   matrices = [];
 

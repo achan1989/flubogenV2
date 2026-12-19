@@ -1,7 +1,7 @@
 /**
  * Defines the shape and composition of an LED matrix.
  */
-export class MatrixDefinition {
+export class MatrixGeometry {
   /**
    * Friendly name to refer to this matrix in the editor.
    * @returns {String}
@@ -36,7 +36,7 @@ export class MatrixDefinition {
   }
 
   /**
-   * Create a new MatrixDefinition with various configuration options.
+   * Create a new MatrixGeometry with various configuration options.
    *
    * The config is a simple object.
    * The LED configuration can be provided in one of two ways (not both):
@@ -68,7 +68,7 @@ export class MatrixDefinition {
         throw new Error("Must not provide nRows or nCols when providing leds");
       }
       const leds = config["leds"];
-      MatrixDefinition.validateLeds(leds);
+      MatrixGeometry.validateLeds(leds);
       this.leds = leds;
     }
     else {
@@ -78,8 +78,8 @@ export class MatrixDefinition {
       }
       const nRows = config["nRows"];
       const nCols = config["nCols"];
-      MatrixDefinition.validateDimension(nRows);
-      MatrixDefinition.validateDimension(nCols);
+      MatrixGeometry.validateDimension(nRows);
+      MatrixGeometry.validateDimension(nCols);
       this.leds = [];
       for (let row = 0; row < nRows; row++) {
         const rowLeds = new Array(nCols);

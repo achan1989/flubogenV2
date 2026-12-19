@@ -17,7 +17,7 @@ const MAX_PIXEL_WIDTH_OF_GRID_SQUARE = 40;
 export default {
   props: {
     matrixDef: {
-      type: Object, /* MatrixDefinition */
+      type: Object, /* MatrixGeometry */
       required: true,
     },
     matrixIndex: {

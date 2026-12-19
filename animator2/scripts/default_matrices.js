@@ -2,7 +2,7 @@
  * LED matrix definitions for the default Protogen.
  */
 
-import { MatrixDefinition } from "/state/matrix/MatrixDefinition.js"
+import { MatrixGeometry } from "/state/matrix/Geometry.js"
 
 
 export function defaultFace() {
@@ -20,7 +20,7 @@ export function defaultFace() {
     [O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O],
     [O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O],
   ];
-  return new MatrixDefinition({
+  return new MatrixGeometry({
     name: "face",
     leds: leds,
   });
@@ -42,14 +42,14 @@ function smallLogoLeds() {
 }
 
 export function defaultCheeks() {
-  return new MatrixDefinition({
+  return new MatrixGeometry({
     name: "cheeks",
     leds: smallLogoLeds(),
   });
 }
 
 export function defaultShoulders() {
-  return new MatrixDefinition({
+  return new MatrixGeometry({
     name: "shoulders",
     leds: smallLogoLeds(),
   });
@@ -75,7 +75,7 @@ export function defaultLegs() {
     [ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ],
     [ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ],
   ];
-  return new MatrixDefinition({
+  return new MatrixGeometry({
     name: "legs",
     leds: leds,
   });
