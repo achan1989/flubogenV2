@@ -96,17 +96,17 @@ export default {
       }
     });
 
-    const frameData = computed(() => {
+    const frame = computed(() => {
       const settings = props.animation.settingsForMatrix(props.matrixIndex);
       switch (settings.matrixUse) {
         case MatrixUse.ANIMATED:
-          return props.animation.framesForMatrix(props.matrixIndex).frame(props.frameNum).leds;
+          return props.animation.framesForMatrix(props.matrixIndex).frame(props.frameNum);
 
         case MatrixUse.FIXED_COLOUR: {
           const colour = Rgb.fromHexString(settings.fixedColour);
           const frame = new Frame(props.matrixDef);
           frame.fill(colour);
-          return readonly(frame.leds);
+          return readonly(frame);
         }
 
         case MatrixUse.OFF:
@@ -144,7 +144,7 @@ export default {
       const colIdx = Math.floor(x / unitsPerGridSquare);
       // Only fetch the LED if it exists.
       if (!props.matrixDef.isLedPresent(rowIdx, colIdx)) return null;
-      return frameData.value[rowIdx][colIdx];
+      return frame.value.getLed(rowIdx, colIdx);
     }
 
     /**
@@ -199,7 +199,7 @@ export default {
       svgViewbox,
       checkerboxViewbox,
       svgNodeWidth,
-      frameData,
+      frame,
       ledX,
       ledY,
       strokeWidthLedBorder,
@@ -229,7 +229,7 @@ export default {
     <!-- The checkerboard background underneath all the LEDs -->
     <rect :width="unitsWidth" :height="unitsHeight" fill="url(#checkerbox)"/>
 
-    <g v-for="(rowData, rowIdx) in frameData"
+    <g v-for="(rowData, rowIdx) in frame.iterRows()"
        stroke="#666666" :stroke-width="strokeWidthLedBorder" paint-order="stroke">
       <template v-for="(led, colIdx) in rowData">
         <rect v-if="matrixDef.isLedPresent(rowIdx, colIdx)"

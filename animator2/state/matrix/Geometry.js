@@ -1,3 +1,6 @@
+import Array2d from "/state/matrix/Array2d.js";
+
+
 /**
  * Defines the shape and composition of an LED matrix.
  */
@@ -15,13 +18,12 @@ export class MatrixGeometry {
 
   /**
    * The shape of the LED matrix, and whether each LED is present (bool).
-   * Access as `leds[row][column]`.
-   * @type {boolean[][]}
+   * @type {Array2d.<boolean>}
    */
-  leds = [];
+  leds;
 
-  get nRows() { return this.leds.length; }
-  get nCols() { return this.leds[0].length; }
+  get nRows() { return this.leds.nRows; }
+  get nCols() { return this.leds.nCols; }
 
   /**
    * Is an LED present in the given position?
@@ -30,9 +32,11 @@ export class MatrixGeometry {
    * @returns {Boolean}
    */
   isLedPresent(rowIdx, colIdx) {
-    if (rowIdx < 0 || rowIdx >= this.nRows) return false;
-    if (colIdx < 0 || colIdx >= this.nCols) return false;
-    return this.leds[rowIdx][colIdx];
+    try {
+      return this.leds.get(rowIdx, colIdx);
+    } catch (_err) {
+      return false;
+    }
   }
 
   /**
@@ -67,9 +71,7 @@ export class MatrixGeometry {
       if (hasRowDim || hasColDim) {
         throw new Error("Must not provide nRows or nCols when providing leds");
       }
-      const leds = config["leds"];
-      MatrixGeometry.validateLeds(leds);
-      this.leds = leds;
+      this.leds = Array2d.fromNativeArrays(config["leds"], (value) => typeof value === "boolean");
     }
     else {
       // Create a matrix of the given dimensions, with all LEDs not present.
@@ -78,42 +80,7 @@ export class MatrixGeometry {
       }
       const nRows = config["nRows"];
       const nCols = config["nCols"];
-      MatrixGeometry.validateDimension(nRows);
-      MatrixGeometry.validateDimension(nCols);
-      this.leds = [];
-      for (let row = 0; row < nRows; row++) {
-        const rowLeds = new Array(nCols);
-        rowLeds.fill(false, 0, nCols);
-        this.leds.push(rowLeds);
-      }
-    }
-  }
-
-  static validateDimension(n) {
-    if (!Number.isInteger(n)) { throw new Error("Matrix dimension must be an integer"); }
-    if (n < 1) { throw new Error("Matrix dimension must be at least 1"); }
-  }
-
-  static validateLeds(leds) {
-    if (!Array.isArray(leds)) { throw new Error("Not an array"); }
-    if (leds.length < 1) { throw new Error("Empty array"); }
-
-    const rowLengths = [];
-    for (let rowNum = 0; rowNum < leds.length; rowNum++) {
-      const row = leds[rowNum];
-      if (!Array.isArray(row)) { throw new Error(`Row ${rowNum} is not an array`); }
-      rowLengths.push(row.length);
-      for (let colNum = 0; colNum < row.length; colNum++) {
-        const ledDef = row[colNum];
-        if (typeof ledDef !== "boolean") { throw new Error(`Row ${rowNum} col ${colNum} is not a bool`); }
-      }
-    }
-
-    if (rowLengths.length < 1) { throw new Error("No columns"); }
-    const expectedNumCols = rowLengths[0];
-    if (rowLengths.some((n) => n === 0)) { throw new Error("A row has no columns"); }
-    if (!rowLengths.every((n) => n === expectedNumCols)) {
-      throw new Error("Not all rows have the same number of columns");
+      this.leds = new Array2d(nRows, nCols, false);
     }
   }
 }

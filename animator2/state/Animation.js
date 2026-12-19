@@ -1,5 +1,6 @@
 import { appState } from "/state/AppState.js";
 import { Enum } from "/scripts/Enum.js";
+import Array2d from "/state/matrix/Array2d.js";
 
 
 /**
@@ -321,9 +322,12 @@ export class FrameList {
  */
 export class Frame {
   /**
-   * The shape of the LED matrix, and the colour of each LED.
-   * Access as `leds[row][column]`.
-   * @type {Rgb[][]}
+   * The colour of each LED in the matrix.
+   *
+   * Has the dimensions of the MatrixGeometry provided in the constructor.
+   * Note: this includes storage for LEDs that aren't present in the MatrixGeometry. Setting their
+   * colours is harmless but meaningless.
+   * @type {Array2d.<Rgb>}
    */
   leds;
 
@@ -333,26 +337,14 @@ export class Frame {
    * @param {MatrixGeometry} matrixGeometry
    */
   constructor(matrixGeometry) {
-    // Trust that the matrix def is valid.
-    this.leds = [];
-    for (let rowNum = 0; rowNum < matrixGeometry.nRows; rowNum++) {
-      const rowLeds = new Array(matrixGeometry.nCols);
-      for (let colNum = 0; colNum < matrixGeometry.nCols; colNum++) {
-        rowLeds[colNum] = new Rgb(0, 0, 0);
-      }
-      this.leds.push(rowLeds);
-    }
+    this.leds = new Array2d(matrixGeometry.nRows, matrixGeometry.nCols, () => new Rgb(0, 0, 0));
   }
 
   /**
    * Clear the frame to all-black.
    */
   clear() {
-    for (const rowLeds of this.leds) {
-      for (const led of rowLeds) {
-        led.clear();
-      }
-    }
+    this.leds.forEach((led) => led.clear());
   }
 
   /**
@@ -360,11 +352,7 @@ export class Frame {
    * @param {Rgb} rgb
    */
   fill(rgb) {
-    for (const rowLeds of this.leds) {
-      for (const led of rowLeds) {
-        led.setFrom(rgb);
-      }
-    }
+    this.leds.forEach((led) => led.setFrom(rgb));
   }
 
   /**
@@ -373,18 +361,26 @@ export class Frame {
    */
   clone() {
     // Avert your eyes...
-    const nRows = this.leds.length;
-    const nCols = this.leds[0].length;
+    const nRows = this.leds.nRows;
+    const nCols = this.leds.nCols;
     const hackedDef = {nRows, nCols};
     const clone = new Frame(hackedDef);
     for (let rowNum = 0; rowNum < nRows; rowNum++) {
       for (let colNum = 0; colNum < nCols; colNum++) {
-        const srcLed = this.leds[rowNum][colNum];
-        const dstLed = clone.leds[rowNum][colNum];
+        const srcLed = this.leds.get(rowNum, colNum);
+        const dstLed = clone.leds.get(rowNum, colNum);
         dstLed.setFrom(srcLed);
       }
     }
     return clone;
+  }
+
+  getLed(rowIdx, colIdx) {
+    return this.leds.get(rowIdx, colIdx);
+  }
+
+  iterRows() {
+    return this.leds.iterRows();
   }
 }
 
