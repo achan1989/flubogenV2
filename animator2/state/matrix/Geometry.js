@@ -1,6 +1,9 @@
 import Array2d from "/state/matrix/Array2d.js";
 
 
+const PRIVATE_CONSTRUCTOR_KEY = Symbol();
+
+
 /**
  * Defines the shape and composition of an LED matrix.
  */
@@ -39,48 +42,39 @@ export class MatrixGeometry {
     }
   }
 
+  constructor(key, leds, name) {
+    if (key !== PRIVATE_CONSTRUCTOR_KEY) {
+      throw new Error("Ctor is private. Use newFromNative2dArray() or newWithDimensions() instead.");
+    }
+
+    if (name === undefined) { name = "unnamed matrix"; }
+    this.name = name;
+    this.leds = leds;
+  }
+
   /**
-   * Create a new MatrixGeometry with various configuration options.
+   * Create a MatrixGeometry from a native 2d array representing the matrix shape and composition.
    *
-   * The config is a simple object.
-   * The LED configuration can be provided in one of two ways (not both):
-   *   * The shape and composition provided directly via `leds`.
-   *     This is of the form `leds[row][column]` and a bool indicates if each LED is present.
-   *   * Provide `nRows` and `nCols` to define a shape and set all LEDs to not-present.
-   * {
-   *    name: "optional name",
-   *    nRows: 1+,
-   *    nCols: 1+,
-   *    leds: boolean[][]
-   * }
-   * @param {Object} config
+   * This is of the form `arr[row][column]` with bool values indicating whether each LED is present.
+   *
+   * @param {Boolean[][]} arr
+   * @param {String|undefined} name (optional)
+   * @returns {MatrixGeometry}
    */
-  constructor(config) {
-    if ("name" in config) {
-      this.name = config["name"];
-    } else {
-      this.name = "unnamed matrix";
-    }
+  static newFromNative2dArray(arr, name) {
+    const leds = Array2d.fromNativeArrays(arr, (value) => typeof value === "boolean");
+    return new MatrixGeometry(PRIVATE_CONSTRUCTOR_KEY, leds, name);
+  }
 
-    const hasRowDim = ("nRows" in config);
-    const hasColDim = ("nCols" in config);
-    const hasLeds = ("leds" in config);
-
-    if (hasLeds) {
-      // Use the provided LED layout.
-      if (hasRowDim || hasColDim) {
-        throw new Error("Must not provide nRows or nCols when providing leds");
-      }
-      this.leds = Array2d.fromNativeArrays(config["leds"], (value) => typeof value === "boolean");
-    }
-    else {
-      // Create a matrix of the given dimensions, with all LEDs not present.
-      if (!(hasRowDim && hasColDim)) {
-        throw new Error("Must provide leds, or both nRows and nCols");
-      }
-      const nRows = config["nRows"];
-      const nCols = config["nCols"];
-      this.leds = new Array2d(nRows, nCols, false);
-    }
+  /**
+   * Create a MatrixGeometry of the given dimensions, with all LEDs not present.
+   * @param {Number} nRows 1+
+   * @param {Number} nCols 1+
+   * @param {String|undefined} name (optional)
+   * @returns MatrixGeometry
+   */
+  static newWithDimensions(nRows, nCols, name) {
+    const leds = new Array2d(nRows, nCols, false);
+    return new MatrixGeometry(PRIVATE_CONSTRUCTOR_KEY, leds, name);
   }
 }

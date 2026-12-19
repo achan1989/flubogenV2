@@ -20,10 +20,7 @@ export function defaultFace() {
     [O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O],
     [O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O,O],
   ];
-  return new MatrixGeometry({
-    name: "face",
-    leds: leds,
-  });
+  return MatrixGeometry.newFromNative2dArray(leds, "face");
 }
 
 function smallLogoLeds() {
@@ -42,17 +39,11 @@ function smallLogoLeds() {
 }
 
 export function defaultCheeks() {
-  return new MatrixGeometry({
-    name: "cheeks",
-    leds: smallLogoLeds(),
-  });
+  return MatrixGeometry.newFromNative2dArray(smallLogoLeds(), "cheeks");
 }
 
 export function defaultShoulders() {
-  return new MatrixGeometry({
-    name: "shoulders",
-    leds: smallLogoLeds(),
-  });
+  return MatrixGeometry.newFromNative2dArray(smallLogoLeds(), "shoulders");
 }
 
 export function defaultLegs() {
@@ -75,8 +66,5 @@ export function defaultLegs() {
     [ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ],
     [ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ],
   ];
-  return new MatrixGeometry({
-    name: "legs",
-    leds: leds,
-  });
+  return MatrixGeometry.newFromNative2dArray(leds, "legs");
 }
