@@ -18,9 +18,12 @@ export class MatrixWiring {
    * Note: this potentially includes storage for LEDs that aren't present in a MatrixGeometry.
    * Setting their order is not immediately harmful, but will result in an invalid wiring order
    * when attempting to validate against that MatrixGeometry.
-   * @type {Array2d.<Number>}
+   * @type {Array2d.<Number|null>}
    */
   _order;
+
+  get nRows() { return this._order.nRows; }
+  get nCols() { return this._order.nCols; }
 
   constructor(key, order) {
     if (key !== PRIVATE_CONSTRUCTOR_KEY) {
@@ -51,5 +54,95 @@ export class MatrixWiring {
    */
   static newWithDimensions(nRows, nCols) {
     const order = new Array2d(nRows, nCols, null);
+  }
+
+  /**
+   * Check if the wiring is complete and valid for a given geometry.
+   * Must have one non-null index per LED that is present, starting at 0, skipping no numbers.
+   * And no additional wiring beyond that.
+   * @param {MatrixGeometry} geometry
+   * @returns {[boolean, String]} [isValid, explanation]. Explanation is only useful when not valid.
+   */
+  checkValid(geometry) {
+    if ((geometry.nRows !== this.nRows) || (geometry.nCols !== this.nCols)) {
+      return [
+        false,
+        `geometry dimensions (${geometry.nRows} rows ${geometry.nCols} cols) don't match the ` +
+        `wiring dimensions (${this.nRows} rows ${this.nCols} cols)`
+      ];
+    }
+
+    let nPresent = 0;
+    /**
+     * LEDs that are present in `geometry` but have no associated wiring order.
+     * @type {Array.<[rowIdx, colIdx]>}
+     */
+    const ledsWithoutWiring = [];
+    /** The actual wiring indices that we have for the present LEDs. */
+    const presentWiringIndices = [];
+    /** The actual wiring indices (excluding null) that we have for the non-present LEDs. */
+    const nonPresentWiringIndices = [];
+    geometry.leds.forEach((isPresent, rowIdx, colIdx) => {
+      const order = this._order.get(rowIdx, colIdx);
+      if (isPresent) {
+        nPresent += 1;
+        presentWiringIndices.push(order);
+        if (order === null) {
+          ledsWithoutWiring.push([rowIdx, colIdx]);
+        }
+      } else {
+        if (order !== null) {
+          nonPresentWiringIndices.push(order);
+        }
+      }
+    });
+
+    /** The actual wiring indices that we have for the present LEDs, with no duplicates. */
+    const uniquePresentWiringIndices = new Set(presentWiringIndices);
+
+    /** Expected: one non-null index per LED that is present, starting at 0, skipping no numbers. */
+    const expectedIndices = new Set();
+    for (let i = 0; i < nPresent; i++) {
+      expectedIndices.add(i);
+    }
+
+    const allLedsWired = (expectedIndices.intersection(uniquePresentWiringIndices).size === expectedIndices.size);
+    if (allLedsWired) { console.assert(uniquePresentWiringIndices.size === presentWiringIndices.length); }
+    const noExtras = nonPresentWiringIndices.length === 0;
+
+    if (allLedsWired && noExtras) {
+      return [true, "valid"];
+    }
+
+    const missing = expectedIndices.difference(uniquePresentWiringIndices);
+    const extraPresent = uniquePresentWiringIndices.difference(expectedIndices);
+    const extraNonPresent = nonPresentWiringIndices;
+    const explanations = [];
+    if (ledsWithoutWiring.length > 0) {
+      const detail = [];
+      for (const [rowIdx, colIdx] of ledsWithoutWiring) {
+        detail.push(`(row ${rowIdx} col ${colIdx})`);
+      }
+      explanations.push(
+        "These LEDs are missing a wiring order:\n" + detail.join(", ")
+      );
+    }
+    if (missing.size !== 0) {
+      explanations.push(
+        "Expected these indices, but they're missing:\n" + [...missing]
+      );
+    }
+    if (extraPresent.size !== 0) {
+      explanations.push(
+        "Got these unexpected indices:\n" + [...extra]
+      );
+    }
+    if (extraNonPresent.size !== 0) {
+      explanations.push(
+        "Got these unexpected indices where LEDs are not present (something has gone very wrong!):\n" + [...extra]
+      );
+    }
+    console.assert(explanations.length > 0);
+    return [false, explanations.join("\n----------\n")];
   }
 }
