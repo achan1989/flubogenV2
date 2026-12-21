@@ -1,6 +1,7 @@
 import { appState } from "/state/AppState.js";
 import { Enum } from "/scripts/Enum.js";
 import Array2d from "/state/matrix/Array2d.js";
+import { Configuration as ChannelConfig } from "/state/Channel.js";
 
 
 /**
@@ -31,32 +32,34 @@ export class Animation {
   _numFrames;
 
   /**
-   * Get the FrameList for a particular matrix.
-   * @param {Number} index Matrix index
+   * Get the FrameList for a particular named matrix.
+   * @param {string} name
    * @returns {FrameList}
    */
-  framesForMatrix(index) {
-    return this._matricesFrames[index];
+  framesForMatrix(name) {
+    const frames = this._matricesFrames.get(name);
+    if (frames === unefined) { throw new Error(`No such matrix named '${name}'`); }
+    return frames;
   }
   /**
-   * For each matrix, a list of frames.
-   * Access as `_matricesFrames[matrix_num]`
-   * @type {FrameList[]}
+   * A FrameList for each matrix, stored by matrix name.
+   * @type {Map.<string, FrameList>}
    */
   _matricesFrames;
 
   /**
-   * Get the settings for a particular matrix.
-   * @param {Number} index Matrix index
+   * Get the settings for a particular named matrix.
+   * @param {string} name
    * @returns {AnimationMatrixSetting}
    */
-  settingsForMatrix(index) {
-    return this._matricesSettings[index];
+  settingsForMatrix(name) {
+    const settings = this._matricesSettings.get(name);
+    if (settings === unefined) { throw new Error(`No such matrix named '${name}'`); }
+    return settings;
   }
   /**
-   * For each matrix, its settings.
-   * Access as `_matricesSettings[matrix_num]`
-   * @type {AnimationMatrixSetting[]}
+   * The settings for each matrix, stored by matrix name.
+   * @type {Map.<string, AnimationMatrixSetting>}
    */
   _matricesSettings;
 
@@ -73,18 +76,39 @@ export class Animation {
    */
   constructor(protogenDef) {
     this._numFrames = 1;
-
-    this._matricesFrames = [];
-    for (const matrixDef of protogenDef.matrices) {
-      this._matricesFrames.push(new FrameList(matrixDef));
-    }
-
-    this._matricesSettings = [];
-    for (const matrixDef of protogenDef.matrices) {
-      this._matricesSettings.push(new AnimationMatrixSetting());
-    }
-
+    this._matricesFrames = new Map();
+    this._matricesSettings = new Map();
     this._fps = 1;
+
+    for (const channel of protogenDef._channels) {
+      switch (channel.configuration) {
+        case ChannelConfig.SERIAL:
+          for (const matrixDef of channel._matrixDefs) {
+            const frames = new FrameList(matrixDef._geometry);
+            this._matricesFrames.set(matrixDef.name, frames);
+            this._matricesSettings.set(matrixDef.name, new AnimationMatrixSetting());
+          }
+          break;
+
+        case ChannelConfig.PARALLEL:
+          // NOTE: in the parallel case it would be sufficient to store a single FrameList for
+          // one of the matrices, and calculate the display pattern for the others based on their
+          // wirings.
+          // I haven't done that (yet?), as that requires some additional up-front complexity that
+          // I don't want to touch right now.
+          for (const matrixDef of channel._matrixDefs) {
+            const frames = new FrameList(matrixDef._geometry);
+            this._matricesFrames.set(matrixDef.name, frames);
+          }
+          // Since all matrices are wired in parallel, it doesn't make sense to offer settings
+          // per matrix -- the whole channel has to share the same settings.
+          this._matricesSettings.set(channel.getChannelLabel(), new AnimationMatrixSetting());
+          break;
+
+        default:
+          throw new Error(`unexpected channel configuration '${channel.configuration}'`);
+      }
+    }
   }
 
   /**

@@ -4,6 +4,8 @@
 
 import { MatrixGeometry } from "/state/matrix/Geometry.js"
 import { MatrixWiring } from "/state/matrix/Wiring.js";
+import { MatrixDefinition } from "/state/matrix/Definition.js";
+import { Channel, Configuration as ChannelConfig } from "/state/Channel.js";
 
 
 export function faceGeometry() {
@@ -38,10 +40,18 @@ export function faceWiring() {
     [210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245],
     [281,280,279,278,277,276,275,274,273,272,271,270,269,268,267,266,265,264,263,262,261,260,259,258,257,256,255,254,253,252,251,250,249,248,247,246],
   ];
-  return MatrixWiring.newFromNative2dArray(order);
+  return MatrixWiring.newFromNative2dArray("face", "face", order);
 }
 
-function smallLogoGeometry() {
+export function faceMatrix() {
+  return new MatrixDefinition("face", "face", "face");
+}
+
+export function faceChannel() {
+  return new Channel("face", ChannelConfig.SERIAL, ["face"]);
+}
+
+export function smallLogoGeometry() {
   const O = true;
   const ˑ = false;
   const leds = [
@@ -68,7 +78,7 @@ export function smallLogoLeftWiring() {
     [ˑ,4,ˑ,ˑ,ˑ,6,ˑ],
     [ˑ,ˑ,ˑ,5,ˑ,ˑ,ˑ],
   ];
-  return MatrixWiring.newFromNative2dArray(order);
+  return MatrixWiring.newFromNative2dArray("small logo", "left", order);
 }
 
 export function smallLogoRightWiring() {
@@ -83,22 +93,34 @@ export function smallLogoRightWiring() {
     [ˑ,6,ˑ,ˑ,ˑ,4,ˑ],
     [ˑ,ˑ,ˑ,5,ˑ,ˑ,ˑ],
   ];
-  return MatrixWiring.newFromNative2dArray(order);
+  return MatrixWiring.newFromNative2dArray("small logo", "right", order);
 }
 
-export function cheeksGeometry() {
-  const geo = smallLogoGeometry();
-  geo.name = "cheeks";
-  return geo;
+export function cheekLeftMatrix() {
+  return new MatrixDefinition("left cheek", "small logo", "left");
 }
 
-export function shouldersGeometry() {
-  const geo = smallLogoGeometry();
-  geo.name = "shoulders";
-  return geo;
+export function cheekRightMatrix() {
+  return new MatrixDefinition("right cheek", "small logo", "right");
 }
 
-export function legsGeometry() {
+export function cheeksChannel() {
+  return new Channel("cheeks", ChannelConfig.PARALLEL, ["left cheek", "right cheek"]);
+}
+
+export function shoulderLeftMatrix() {
+  return new MatrixDefinition("left shoulder", "small logo", "left");
+}
+
+export function shoulderRightMatrix() {
+  return new MatrixDefinition("right shoulder", "small logo", "right");
+}
+
+export function shouldersChannel() {
+  return new Channel("shoulders", ChannelConfig.PARALLEL, ["left shoulder", "right shoulder"]);
+}
+
+export function legGeometry() {
   const O = true;
   const ˑ = false;
   const leds = [
@@ -118,10 +140,10 @@ export function legsGeometry() {
     [ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ,ˑ],
     [ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ,ˑ,O,ˑ,ˑ,ˑ,ˑ],
   ];
-  return MatrixGeometry.newFromNative2dArray(leds, "legs");
+  return MatrixGeometry.newFromNative2dArray(leds, "leg");
 }
 
-export function legsLeftWiring() {
+export function legLeftWiring() {
   // Anti-clockwise winding when viewed from the outside.
   const ˑ = null;
   const order = [
@@ -141,10 +163,10 @@ export function legsLeftWiring() {
     [ ˑ, ˑ, ˑ, ˑ, ˑ, ˑ, ˑ,20, ˑ, ˑ, ˑ, ˑ, ˑ, ˑ, ˑ],
     [ ˑ, ˑ, ˑ, ˑ,37, ˑ, ˑ, ˑ, ˑ, ˑ,38, ˑ, ˑ, ˑ, ˑ],
   ];
-  return MatrixWiring.newFromNative2dArray(order);
+  return MatrixWiring.newFromNative2dArray("leg", "left", order);
 }
 
-export function legsRightWiring() {
+export function legRightWiring() {
   // Clockwise winding when viewed from the outside.
   const ˑ = null;
   const order = [
@@ -164,5 +186,17 @@ export function legsRightWiring() {
     [ ˑ, ˑ, ˑ, ˑ, ˑ, ˑ, ˑ,20, ˑ, ˑ, ˑ, ˑ, ˑ, ˑ, ˑ],
     [ ˑ, ˑ, ˑ, ˑ,38, ˑ, ˑ, ˑ, ˑ, ˑ,37, ˑ, ˑ, ˑ, ˑ],
   ];
-  return MatrixWiring.newFromNative2dArray(order);
+  return MatrixWiring.newFromNative2dArray("leg", "right", order);
+}
+
+export function legLeftMatrix() {
+  return new MatrixDefinition("left leg", "leg", "left");
+}
+
+export function legRightMatrix() {
+  return new MatrixDefinition("right leg", "leg", "right");
+}
+
+export function legsChannel() {
+  return new Channel("legs", ChannelConfig.PARALLEL, ["left leg", "right leg"]);
 }

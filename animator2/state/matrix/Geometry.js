@@ -9,7 +9,7 @@ const PRIVATE_CONSTRUCTOR_KEY = Symbol();
  */
 export class MatrixGeometry {
   /**
-   * Friendly name to refer to this matrix in the editor.
+   * Friendly name to refer to this geometry in the editor.
    * @returns {String}
    */
   get name() { return this._name; }
@@ -40,6 +40,23 @@ export class MatrixGeometry {
     } catch (_err) {
       return false;
     }
+  }
+
+  /**
+   * Is this geometry identical to another?
+   * @param {MatrixGeometry} other
+   * @returns {boolean}
+   */
+  isEqual(other) {
+    if (!other instanceof MatrixGeometry) { throw new Error("other param is not a MatrixGeometry"); }
+    if (this.name !== other.name) return false;
+    if ((this.nRows !== other.nRows) || (this.nCols !== other.nCols)) return false;
+    let allEqual = true;
+    this.leds.forEach((thisPresence, rowIdx, colIdx) => {
+      const otherPresence = other.leds.get(rowIdx, colIdx);
+      if (thisPresence !== otherPresence) { allEqual = false; }
+    });
+    return allEqual;
   }
 
   constructor(key, leds, name) {

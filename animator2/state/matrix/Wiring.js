@@ -1,4 +1,5 @@
 import Array2d from "/state/matrix/Array2d.js";
+import { ProtogenDefinition } from "/state/ProtogenDefinition.js";
 
 
 const PRIVATE_CONSTRUCTOR_KEY = Symbol();
@@ -8,6 +9,28 @@ const PRIVATE_CONSTRUCTOR_KEY = Symbol();
  * Defines how the LEDs in a MatrixGeometry are wired.
  */
 export class MatrixWiring {
+  /**
+   * Friendly name to refer to this wiring in the editor.
+   * @returns {String}
+   */
+  get name() { return this._name; }
+  set name(str) {
+    if (typeof str !== "string") { throw new Error("Must be a string"); }
+    this._name = str;
+  }
+  _name;
+
+  /**
+   * The name of the MatrixGeometry to which this applies.
+   * @returns {String}
+   */
+  get forGeometryName() { return this._forGeometryName; }
+  set forGeometryName(str) {
+    if (typeof str !== "string") { throw new Error("Must be a string"); }
+    this._forGeometryName = str;
+  }
+  _forGeometryName;
+
   /**
    * The wiring order of the LEDs in a matrix.
    * Contiguous integers starting at zero (earliest), or `null`.
@@ -25,10 +48,12 @@ export class MatrixWiring {
   get nRows() { return this._order.nRows; }
   get nCols() { return this._order.nCols; }
 
-  constructor(key, order) {
+  constructor(key, forGeometryName, wiringName, order) {
     if (key !== PRIVATE_CONSTRUCTOR_KEY) {
-      throw new Error("Ctor is private. Use newFromNative2dArray() or newWithDimensions() instead.");
+      throw new Error("Ctor is private. Use newFromNative2dArray() instead.");
     }
+    this._name = wiringName;
+    this._forGeometryName = forGeometryName;
     this._order = order;
   }
 
@@ -37,33 +62,41 @@ export class MatrixWiring {
    *
    * The array should be like a MatrixGeometry, with each element holding that LEDs wiring order --
    * starting from zero (earliest) and counting up, or `null` for LEDs that are not present.
+   * @param {string} forGeometryName The name of the geometry that it applies to
+   * @param {string} wiringName The name of this wiring
    * @param {Number[][]} arr
    * @returns {MatrixWiring}
    */
-  static newFromNative2dArray(arr) {
+  static newFromNative2dArray(forGeometryName, wiringName, arr) {
     const order = Array2d.fromNativeArrays(arr, (value) => {
-      return Number.isSafeInteger(value) && value >= 0;
+      return (value === null) || (Number.isSafeInteger(value) && value >= 0);
     });
-    return new MatrixWiring(PRIVATE_CONSTRUCTOR_KEY, order);
+    return new MatrixWiring(PRIVATE_CONSTRUCTOR_KEY, forGeometryName, wiringName, order);
   }
 
   /**
-   * Create an empty (unwired) MatrixWiring with given dimensions.
-   * @param {Number} nRows
-   * @param {Number} nCols
+   * Check if the wiring is complete and valid for its geometry.
+   * Must have one non-null index per LED that is present, starting at 0, skipping no numbers.
+   * And no additional wiring beyond that.
+   * @param {ProtogenDefinition} protogenDef
+   * @returns {[boolean, String]} [isValid, explanation]. Explanation is only useful when not valid.
    */
-  static newWithDimensions(nRows, nCols) {
-    const order = new Array2d(nRows, nCols, null);
+  checkValidByOwnGeometryName(protogenDef) {
+    const geometry = protogenDef.getNamedGeometryMaybe(this.forGeometryName);
+    if (geometry === undefined) {
+      return [false, `No such geometry named '${this.forGeometryName}'`];
+    }
+    return this.checkValidAgainstGeometryInstance(geometry);
   }
 
   /**
-   * Check if the wiring is complete and valid for a given geometry.
+   * Check if the wiring is complete and valid for the given geometry.
    * Must have one non-null index per LED that is present, starting at 0, skipping no numbers.
    * And no additional wiring beyond that.
    * @param {MatrixGeometry} geometry
    * @returns {[boolean, String]} [isValid, explanation]. Explanation is only useful when not valid.
    */
-  checkValid(geometry) {
+  checkValidAgainstGeometryInstance(geometry) {
     if ((geometry.nRows !== this.nRows) || (geometry.nCols !== this.nCols)) {
       return [
         false,
