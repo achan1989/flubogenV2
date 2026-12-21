@@ -1,5 +1,5 @@
 import { MatrixGeometry } from "/state/matrix/Geometry.js"
-import * as DefaultMatrices from "/scripts/default_matrices.js";
+import * as DefaultMatrices from "/scripts/default_protogen.js";
 
 
 /**
